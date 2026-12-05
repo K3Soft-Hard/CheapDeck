@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CheapDeck Studio</title>
+<style>
+:root{--bg:#000;--s:#131417;--sh:#1E2026;--hv:#282B33;--bd:#2A2D36;--ac:#A8C7FA;--oac:#041E49;--tx:#E3E6EC;--mu:#9AA0A6;--dg:#F2B8B5;--odg:#601410;--ok:#A8DAB5}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+.swrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.scard{width:100%;max-width:390px;background:var(--s);border:1px solid var(--bd);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:11px}
+.scard h1{font-size:20px;color:var(--ac)}.scard p{font-size:13px;color:var(--mu);line-height:1.4}
+label{font-size:11px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:4px}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;background:var(--sh);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-size:13px;outline:none;font-family:inherit}
+textarea{min-height:68px;resize:vertical;font-family:monospace;font-size:12px}
+input:focus,select:focus,textarea:focus{border-color:var(--ac)}
+input[type=color]{width:100%;height:34px;border:1px solid var(--bd);border-radius:10px;background:var(--sh);padding:2px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:none;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:active{transform:scale(.97)}.bp{background:var(--ac);color:var(--oac)}.bs{background:var(--sh);color:var(--tx);border:1px solid var(--bd)}.bs:hover{background:var(--hv)}.bd{background:var(--dg);color:var(--odg)}.sm{padding:6px 11px;font-size:12px}
+.bar{position:sticky;top:0;z-index:40;height:52px;background:var(--s);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 12px;gap:8px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}.bt{font-size:16px;font-weight:700}
+.pill{font-size:11px;color:var(--mu);background:var(--sh);padding:4px 10px;border-radius:999px;display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mu)}.dot.on{background:var(--ok)}
+.ta{display:flex;align-items:center;gap:6px}
+.studio{display:grid;grid-template-columns:1fr 280px;height:calc(100vh - 52px)}
+.lc{display:grid;grid-template-rows:1fr auto;overflow:hidden;border-right:1px solid var(--bd)}
+.cz{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;overflow-y:auto;gap:10px;background:#08090B}
+.dbar{width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pg{display:flex;align-items:center;gap:6px}.pg select{width:auto;min-width:120px;padding:6px 10px;font-size:12px}
+.df{width:100%;max-width:510px;aspect-ratio:4/3;background:#000;background-size:cover;background-position:center;border:2px solid var(--bd);border-radius:18px;padding:9px;display:flex;flex-direction:column;gap:7px}
+.dsb{height:22px;background:rgba(19,20,23,.92);border-radius:8px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--mu)}
+.dg{flex:1;display:grid;gap:7px;min-height:0}
+.ce{border:1.5px dashed var(--bd);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#4A4F5C;font-size:20px;cursor:pointer;background:rgba(0,0,0,.25)}
+.ce:hover,.ce.ov{border-color:var(--ac);background:rgba(168,199,250,.12);color:var(--ac)}
+.tl{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;user-select:none;padding:4px;text-align:center;overflow:hidden;background-size:cover;background-position:center}
+.tl.sel{box-shadow:0 0 0 2.5px #fff,0 0 0 5px var(--ac);z-index:2}
+.ti{font-size:17px;line-height:1}.tlb{font-size:11px;font-weight:600;line-height:1.15;word-break:break-word}
+.tlb.pic{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.62);color:#fff;padding:2px 4px}
+.cp{display:flex;width:100%;height:100%;gap:4px;padding:2px;align-items:center;justify-content:space-evenly;flex-wrap:wrap}.cp.v{flex-direction:column}.cp.h{flex-direction:row}
+.cs{flex:1;width:100%;height:100%;background:rgba(255,255,255,.09);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.cc{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);flex-shrink:0}
+.ps{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.pp{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;background:var(--sh);color:var(--mu);border:1px solid var(--bd);cursor:pointer}
+.pp.act{background:var(--ac);color:var(--oac);border-color:var(--ac)}
+.insp{background:var(--s);border-top:1px solid var(--bd);padding:12px 14px;min-height:220px;max-height:310px;overflow-y:auto}
+.ie{height:100%;min-height:140px;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:13px}
+.fg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.fg>div{min-width:0}.s2{grid-column:span 2}.s4{grid-column:span 4}
+.lib{background:var(--s);display:flex;flex-direction:column;overflow:hidden}
+.ls{padding:10px;border-bottom:1px solid var(--bd)}.ll{flex:1;overflow-y:auto;padding:8px 10px 14px}
+.ch{padding:6px 4px;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.li{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;font-size:13px;cursor:grab}.li:hover{background:var(--sh)}
+.li b{width:18px;text-align:center;color:var(--ac);font-size:14px}
+.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px;max-height:100px;overflow-y:auto;padding:6px;background:var(--bg);border:1px solid var(--bd);border-radius:10px}
+.io{height:32px;border-radius:8px;background:var(--sh);color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px}
+.io.act{background:var(--ac);color:var(--oac)}
+.sws{display:flex;gap:5px;flex-wrap:wrap}.sw{width:22px;height:22px;border-radius:50%;border:2px solid var(--bd);cursor:pointer}
+.mb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.76);display:none;align-items:center;justify-content:center;padding:12px}.mb.open{display:flex}
+.mc{width:100%;max-width:520px;max-height:88vh;overflow-y:auto;background:var(--s);border:1px solid var(--bd);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:11px}
+.mh{display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--bd)}.mh h2{font-size:16px}
+.sec{border-top:1px solid var(--bd);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ac);color:var(--oac);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:200;transition:transform .2s}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:860px){
+  .studio{display:block;height:auto;min-height:calc(100vh - 52px)}.lc{display:block;border-right:none}
+  .insp,.lib,.pill{display:none!important}.cz{padding:10px 10px 24px;min-height:calc(100vh - 52px);justify-content:flex-start}
+  .df{max-width:100%;border-radius:16px;padding:8px}.fg{grid-template-columns:repeat(2,1fr)}.s4{grid-column:span 2}
+  .mb{align-items:flex-end;padding:0}.mc{max-width:100%;max-height:86vh;border-radius:22px 22px 0 0;border-bottom:none;padding:14px 14px 24px}
+}
+</style>
+</head>
+<body>
+
+<div id="loadView" class="swrap">
+  <div class="scard" style="text-align:center">
+    <h1>CheapDeck</h1>
+    <p id="loadMsg">Connecting to board...</p>
+    <button class="btn bp" id="retryBtn" style="display:none;margin-top:6px" onclick="init()">Retry Connection</button>
+  </div>
+</div>
+
+<div id="setupView" class="swrap" style="display:none">
+  <div class="scard">
+    <h1 id="setupTitle">CheapDeck Wi-Fi Setup</h1>
+    <p>Enter your main Wi-Fi, optional backup network, and optional custom Hotspot password (8+ chars). Tap Save first, then Reboot.</p>
+    <div><label>Main Wi-Fi (SSID)</label><input type="text" id="wSsid" placeholder="Main Wi-Fi name"></div>
+    <div><label>Main Wi-Fi Password</label><input type="password" id="wPass" placeholder="Main password"></div>
+    <div class="sec">
+      <div><label>Backup Wi-Fi (Optional)</label><input type="text" id="wSsid2" placeholder="Backup SSID / phone hotspot"></div>
+      <div><label>Backup Wi-Fi Password</label><input type="password" id="wPass2" placeholder="Backup password"></div>
+    </div>
+    <div class="sec">
+      <div><label>Custom Hotspot Password (Optional, 8+ chars)</label><input type="text" id="wApPass" placeholder="Blank = random password"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn bp" style="flex:1" onclick="saveWifiSetup()">Save Wi-Fi</button>
+      <button class="btn bs" onclick="rebootDevice()">Reboot</button>
+    </div>
+  </div>
+</div>
+
+<div id="studioView" style="display:none">
+  <header class="bar">
+    <div class="brand">
+      <span class="bt">CheapDeck</span>
+      <div class="pill"><span class="dot" id="bleDot"></span><span id="bleTxt">Connecting...</span></div>
+    </div>
+    <div class="ta">
+      <button class="btn bs sm" id="refBtn" onclick="refreshFromBoard()">Refresh</button>
+      <button class="btn bs sm" onclick="openSet()">Settings</button>
+      <button class="btn bp sm" id="appBtn" onclick="applyCfg()">Apply</button>
+    </div>
+  </header>
+
+  <main class="studio">
+    <div class="lc">
+      <section class="cz">
+        <div class="dbar">
+          <div class="pg">
+            <select id="profSel" onchange="selProf(this.value)"></select>
+            <button class="btn bs sm" onclick="addProf()">+</button>
+            <button class="btn bs sm" onclick="openPgM()">Grid</button>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn bs sm" onclick="expProf()">Export Profile</button>
+            <button class="btn bs sm" onclick="g('impProf').click()">Import Profile</button>
+          </div>
+        </div>
+        <div class="df" id="df">
+          <div class="dsb"><span id="pL">Main Deck</span><span id="pR">CheapDeck 1</span></div>
+          <div class="dg" id="dg"></div>
+        </div>
+        <div class="ps" id="ps"></div>
+      </section>
+      <section class="insp" id="dInsp"><div class="ie">Select a key to edit, or tap + on an empty slot to add an action.</div></section>
+    </div>
+    <aside class="lib">
+      <div class="ls"><input type="text" placeholder="Search actions..." oninput="renderLib('dLib',this.value,0)"></div>
+      <div class="ll" id="dLib"></div>
+    </aside>
+  </main>
+</div>
+
+<div class="mb" id="inspM" onclick="if(event.target===this)cm('inspM')">
+  <div class="mc"><div class="mh"><h2>Button Settings</h2><button class="btn bs sm" onclick="cm('inspM')">Done</button></div><div id="mInsp"></div></div>
+</div>
+
+<div class="mb" id="actM" onclick="if(event.target===this)cm('actM')">
+  <div class="mc">
+    <div class="mh"><h2>Add Action</h2><button class="btn bs sm" onclick="cm('actM')">Close</button></div>
+    <input type="text" id="mSrch" placeholder="Search actions..." oninput="renderLib('mLib',this.value,1)">
+    <div id="mLib" style="max-height:54vh;overflow-y:auto"></div>
+  </div>
+</div>
+
+<div class="mb" id="pgM" onclick="if(event.target===this)cm('pgM')">
+  <div class="mc">
+    <div class="mh"><h2>Page, Grid &amp; Background</h2><button class="btn bs sm" onclick="cm('pgM')">Done</button></div>
+    <div class="fg">
+      <div class="s2"><label>Page Name</label><input type="text" id="pgN" oninput="uPg('name',this.value)"></div>
+      <div class="s2"><label>Page BG Color</label><input type="color" id="pgB" oninput="uPg('bg',this.value)"></div>
+      <div><label>Rows</label><select id="pgR" onchange="uPg('rows',+this.value)"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+      <div><label>Cols</label><select id="pgC" onchange="uPg('cols',+this.value)"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div class="s2" style="display:flex;align-items:flex-end;gap:6px">
+        <button class="btn bs sm" style="flex:1" onclick="g('bgImgPick').click()">Set BG Picture</button>
+        <button class="btn bd sm" onclick="clearBgImg()">Clear</button>
+      </div>
+      <div class="s4"><button class="btn bd sm" style="width:100%" onclick="delPg()">Delete Page</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="mb" id="setM" onclick="if(event.target===this)cancelSet()">
+  <div class="mc">
+    <div class="mh">
+      <h2>CheapDeck Settings</h2>
+      <div style="display:flex;gap:6px">
+        <button class="btn bs sm" onclick="cancelSet()">Cancel</button>
+        <button class="btn bp sm" onclick="saveSet()">Save</button>
+      </div>
+    </div>
+    <div>
+      <label>Screen Brightness (<span id="sBrV">85</span>%)</label>
+      <input type="range" id="sBr" min="10" max="100" style="width:100%;accent-color:var(--ac)" oninput="cfg.brightness=+this.value;g('sBrV').textContent=this.value">
+    </div>
+    <div class="fg">
+      <div class="s2"><label>Auto Screen Off</label><select id="sSlp" onchange="cfg.autoSleep=(this.value==='true')"><option value="true">Enabled (Tap to Wake)</option><option value="false">Disabled</option></select></div>
+      <div class="s2"><label>Sleep Timeout (Sec)</label><input type="number" id="sSec" min="10" max="3600" oninput="cfg.sleepSec=Math.max(10,+this.value||60)"></div>
+    </div>
+
+    <div class="sec">
+      <label>Auto-Switch Profile by Device</label>
+      <select id="sAutoP" onchange="cfg.bleAutoProfile=(this.value==='true')"><option value="false">Disabled</option><option value="true">Enabled</option></select>
+      <div class="fg" id="devProfMap"></div>
+    </div>
+
+    <div class="sec">
+      <label>Home Assistant</label>
+      <div class="fg">
+        <div class="s2"><label>HA URL</label><input type="text" id="sHaU" oninput="cfg.ha.url=this.value" placeholder="http://homeassistant.local:8123"></div>
+        <div class="s2"><label>Long-Lived Token</label><input type="password" id="sHaT" oninput="cfg.ha.token=this.value"></div>
+        <div class="s4" style="display:flex;align-items:center;gap:8px">
+          <button class="btn bs sm" id="haTestBtn" onclick="testHa()">Test Home Assistant</button>
+          <span id="haTestRes" style="font-size:12px;color:var(--mu)"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <label>Wi-Fi &amp; Custom Hotspot Password</label>
+      <div class="fg">
+        <div class="s2"><label>Hotspot Pass (8+ chars)</label><input type="text" id="sApP" placeholder="Blank = random"></div>
+        <div class="s2" style="display:flex;align-items:flex-end"><button class="btn bp sm" style="width:100%" onclick="saveNet()">Save Network</button></div>
+        <div class="s2"><label>Main Wi-Fi SSID</label><input type="text" id="sW1"></div>
+        <div class="s2"><label>Main Wi-Fi Pass</label><input type="password" id="sP1" placeholder="Unchanged if blank"></div>
+        <div class="s2"><label>Backup Wi-Fi SSID</label><input type="text" id="sW2"></div>
+        <div class="s2"><label>Backup Wi-Fi Pass</label><input type="password" id="sP2" placeholder="Optional"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <label>Sync Color Scheme</label>
+      <div class="fg">
+        <div><label>Fill</label><input type="color" id="syBg" value="#A8C7FA"></div>
+        <div><label>Text</label><input type="color" id="syFg" value="#041E49"></div>
+        <div><label>Border</label><input type="color" id="syBd" value="#2D313A"></div>
+        <div><label>Page BG</label><input type="color" id="syPg" value="#000000"></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn bs sm" style="flex:1" onclick="syncCol(0)">Current Page</button>
+        <button class="btn bp sm" style="flex:1" onclick="syncCol(1)">All Profiles</button>
+      </div>
+    </div>
+
+    <div class="fg sec">
+      <div class="s2"><label>Profile Name</label><input type="text" id="sPN" oninput="cfg.profiles[cProf].name=this.value;rProfs();rPgs()"></div>
+      <div class="s2" style="display:flex;align-items:flex-end"><button class="btn bd sm" style="width:100%" onclick="delProf()">Delete Profile</button></div>
+      <div class="s2"><label>Weather</label><select id="sWP" onchange="cfg.weather.provider=this.value"><option value="open-meteo">Open-Meteo</option><option value="wttr">wttr.in</option></select></div>
+      <div class="s2"><label>City (wttr)</label><input type="text" id="sWC" oninput="cfg.weather.city=this.value"></div>
+      <div><label>Lat</label><input type="text" id="sWLa" oninput="cfg.weather.lat=this.value"></div>
+      <div><label>Lon</label><input type="text" id="sWLo" oninput="cfg.weather.lon=this.value"></div>
+      <div class="s2"><label>TZ Offset (Hrs)</label><input type="number" id="sTZ" oninput="cfg.clockOffset=(+this.value||0)*3600"></div>
+    </div>
+
+    <div class="sec">
+      <label>Backup &amp; Device</label>
+      <div style="display:flex;gap:8px">
+        <button class="btn bs sm" style="flex:1" onclick="dl(cfg,'cheapdeck_backup.json')">Export All</button>
+        <button class="btn bs sm" style="flex:1" onclick="g('impAll').click()">Import All</button>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn bs sm" style="flex:1" onclick="rebootDevice()">Reboot CYD</button>
+        <button class="btn bs sm" style="flex:1" onclick="fetch('/api/reset-wifi',{method:'POST'});toast('Rebooting to Wi-Fi AP...')">Reset Wi-Fi AP</button>
+      </div>
+      <button class="btn bd sm" id="fRstBtn" onclick="factoryReset()">Factory Reset Device</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="impProf" accept=".json" style="display:none" onchange="impP(this)">
+<input type="file" id="impAll" accept=".json" style="display:none" onchange="impA(this)">
+<input type="file" id="bgImgPick" accept="image/*" style="display:none" onchange="handleImgPick(this,true)">
+<input type="file" id="tileImgPick" accept="image/*" style="display:none" onchange="handleImgPick(this,false)">
+<div class="toast" id="toast"></div>
+
+<script>
+const g=id=>document.getElementById(id),om=id=>g(id).classList.add('open'),cm=id=>g(id).classList.remove('open'),mob=()=>innerWidth<=860;
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+const I={
+  none:"",play:"▶",pause:"⏸",stop:"⏹",prev:"⏮",next:"⏭",eject:"⏏",shuffle:"🔀",loop:"🔁",
+  vol_max:"🔊",vol_mid:"🔉",mute:"🔇",audio:"🎵",video:"🎬",plus:"＋",minus:"－",
+  up:"▲",down:"▼",left:"◀",right:"▶",home:"⌂",settings:"⚙",power:"⏻",refresh:"↻",
+  wifi:"📶",bluetooth:"ᛒ",usb:"🔌",keyboard:"⌨",copy:"⧉",paste:"📋",cut:"✂",save:"💾",
+  edit:"✎",trash:"🗑",backspace:"⌫",enter:"↵",bell:"🔔",charge:"⚡",brightness:"☀",
+  eye:"👁",warning:"⚠",ok:"✓",close:"✕",folder:"📁",file:"📄",mail:"✉",call:"📞",
+  download:"↓",upload:"↑"
+};
+
+const LIB=[
+  {c:"Audio & Volume",i:[
+    {n:"Volume Capsule (3-Way)",t:"vol_capsule",v:"3way",ic:"vol_max",l:"Volume",rs:2,cs:1,bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Volume Capsule (2-Way)",t:"vol_capsule",v:"2way",ic:"vol_max",l:"Volume",rs:1,cs:2,bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Volume +",t:"media",v:"volup",ic:"plus",l:"Vol +",bg:"#A8C7FA",fg:"#041E49"},
+    {n:"Volume -",t:"media",v:"voldown",ic:"minus",l:"Vol -",bg:"#A8C7FA",fg:"#041E49"},
+    {n:"Mute",t:"media",v:"mute",ic:"mute",l:"Mute",bg:"#A8C7FA",fg:"#041E49"},
+    {n:"Play / Pause",t:"media",v:"playpause",ic:"play",l:"Play",bg:"#A8C7FA",fg:"#041E49"},
+    {n:"Next Track",t:"media",v:"next",ic:"next",l:"Next",bg:"#A8C7FA",fg:"#041E49"},
+    {n:"Previous Track",t:"media",v:"prev",ic:"prev",l:"Prev",bg:"#A8C7FA",fg:"#041E49"},
+    {n:"Voice Assistant (Voice)",t:"media",v:"assistant",ic:"audio",l:"Assistant",bg:"#A8C7FA",fg:"#041E49"},
+    {n:"Assistant / Search (AC)",t:"media",v:"search",ic:"audio",l:"Search",bg:"#A8C7FA",fg:"#041E49"}
+  ]},
+  {c:"Keyboard & Macros",i:[
+    {n:"Hotkey Shortcut",t:"shortcut",v:"CTRL+C",ic:"keyboard",l:"Hotkey",bg:"#A8C7FA",fg:"#041E49"},
+    {n:"Text Macro",t:"text",v:"Hello!",ic:"edit",l:"Text",bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"DuckyScript Macro",t:"ducky",v:"GUI r\nDELAY 350\nSTRING notepad\nENTER",ic:"keyboard",l:"Ducky",bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Multi-Action",t:"multi",v:"CTRL+C;DELAY:150;ALT+TAB;CTRL+V",ic:"right",l:"Multi",bg:"#1E2026",fg:"#A8C7FA"}
+  ]},
+  {c:"Device, Profiles & Display",i:[
+    {n:"Next Device (BLE/None)",t:"ble_next",v:"",ic:"bluetooth",l:"Next Dev",bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Previous Device (BLE/None)",t:"ble_prev",v:"",ic:"bluetooth",l:"Prev Dev",bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Set Device Slot",t:"ble_set",v:"0",ic:"bluetooth",l:"Device 1",bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Next Profile",t:"profile_next",v:"",ic:"folder",l:"Next Prof",bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Previous Profile",t:"profile_prev",v:"",ic:"folder",l:"Prev Prof",bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Set Profile",t:"profile",v:"0",ic:"folder",l:"Profile 1",bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Next Page",t:"page_next",v:"",ic:"right",l:"Next Pg",bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Previous Page",t:"page_prev",v:"",ic:"left",l:"Prev Pg",bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Jump to Page",t:"page",v:"0",ic:"folder",l:"Page 1",bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Brightness Capsule",t:"brightness_capsule",v:"2way",ic:"brightness",l:"Bright",rs:1,cs:2,bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Brightness +",t:"brightness_up",v:"",ic:"brightness",l:"Bright +",bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Brightness -",t:"brightness_down",v:"",ic:"brightness",l:"Bright -",bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Auto-Sleep Toggle",t:"toggle_sleep",v:"",ic:"eye",l:"Sleep",bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Show Web QR",t:"show_qr",v:"",ic:"wifi",l:"Web QR",bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Custom QR Code",t:"custom_qr",v:"https://example.com",ic:"wifi",l:"My QR",bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Open Quick Settings",t:"open_qs",v:"",ic:"settings",l:"Settings",bg:"#1E2026",fg:"#E3E6EC"}
+  ]},
+  {c:"Home Assistant Lights & Sensors",i:[
+    {n:"Light On/Off (No Color)",t:"ha_light_onoff",v:"light.desk|toggle",ic:"power",l:"Light",bg:"#A8C7FA",fg:"#041E49"},
+    {n:"Color Circles Capsule",t:"ha_color_circles",v:"light.desk|#FFD8A8,#FFFFFF,#FF5252,#448AFF",ic:"brightness",l:"Colors",rs:1,cs:2,bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Light Set Custom Color",t:"ha_light_color",v:"light.desk|#FFD8A8|on",ic:"charge",l:"Warm",bg:"#A8C7FA",fg:"#041E49"},
+    {n:"Light Color Wheel",t:"ha_color_picker",v:"light.desk",ic:"brightness",l:"Picker",bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Light Bright Capsule",t:"ha_bright_capsule",v:"light.desk|3way",ic:"brightness",l:"Dimmer",rs:2,cs:1,bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Light Bright Slider",t:"ha_bright_slider",v:"light.desk",ic:"brightness",l:"Dimmer",rs:2,cs:1,bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Light Bright +",t:"ha_bright_up",v:"light.desk",ic:"plus",l:"Light +",bg:"#A8C7FA",fg:"#041E49"},
+    {n:"Light Bright -",t:"ha_bright_down",v:"light.desk",ic:"minus",l:"Light -",bg:"#A8C7FA",fg:"#041E49"},
+    {n:"HA Sensor Readout",t:"ha_sensor",v:"sensor.room_temperature",ic:"eye",l:"Temp",rs:1,cs:2,bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"HA Generic Service",t:"ha",v:"light.toggle|light.desk",ic:"charge",l:"HA",bg:"#A8C7FA",fg:"#041E49"}
+  ]},
+  {c:"Widgets, Pictures & Webhooks",i:[
+    {n:"Picture Frame",t:"picture_frame",v:"",ic:"brightness",l:"",rs:2,cs:2,bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Raw Value (ThingSpeak)",t:"raw_widget",v:"https://api.thingspeak.com/channels/12397/fields/1/last.txt|",ic:"refresh",l:"Raw",rs:1,cs:2,bg:"#1E2026",fg:"#A8DAB5"},
+    {n:"Custom JSON Value",t:"json_widget",v:"https://api.coindesk.com/v1/bpi/currentprice.json|bpi.USD.rate|$",ic:"refresh",l:"JSON",rs:1,cs:2,bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Live Weather",t:"weather",v:"",ic:"refresh",l:"Weather",rs:1,cs:2,bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Live Clock",t:"clock",v:"",ic:"none",l:"Clock",rs:1,cs:1,bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"HTTP Webhook",t:"webhook",v:"http://192.168.1.10/hook",ic:"upload",l:"Webhook",bg:"#1E2026",fg:"#E3E6EC"}
+  ]}
+];
+const SWS=[["#A8C7FA","#041E49"],["#1E2026","#E3E6EC"],["#1E2026","#A8C7FA"],["#A8DAB5","#0A3818"],["#F2B8B5","#601410"],["#FDE293","#3B2700"],["#D0BCFF","#381E72"]];
+
+let cfg=null,setBackup=null,stInfo={},cProf=0,cPage=0,selIdx=-1,pendSlot=null,dragAct=null,dragIdx=-1,fArmed=false;
+const imgPreviews={};
+function toast(m){const e=g('toast');e.textContent=m;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200);}
+const pg=()=>cfg.profiles[cProf].pages[cPage];
+
+async function getJson(url){
+  for(let a=0;a<2;a++){
+    try{const r=await fetch(url+(url.includes('?')?'&':'?')+'_='+Date.now(),{cache:'no-store'});if(r.ok)return await r.json();}catch{}
+    await new Promise(res=>setTimeout(res,350));
+  }
+  throw new Error('offline');
+}
+
+async function init(){
+  g('loadView').style.display='flex';g('retryBtn').style.display='none';g('loadMsg').textContent='Connecting to CheapDeck...';
+  try{
+    const st=await getJson('/api/status');
+    stInfo=st;g('loadView').style.display='none';
+    if(st.apMode){
+      g('setupTitle').textContent=st.wifiReset?'CheapDeck Wi-Fi Reset':'CheapDeck Wi-Fi Setup';
+      g('wSsid').value=st.wifiSsid||'';g('wSsid2').value=st.wifiSsid2||'';g('wApPass').value=st.apPass||'';
+      g('setupView').style.display='flex';return;
+    }
+    updStat(st);
+    cfg=await getJson('/api/config');
+    if(!Array.isArray(cfg.bleProfiles))cfg.bleProfiles=[-1,-1,-1,-1];
+    g('studioView').style.display='block';
+    cProf=Math.min(st.activeProfile??cfg.activeProfile??0,cfg.profiles.length-1);
+    cPage=Math.min(st.activePage??cfg.activePage??0,Math.max(0,cfg.profiles[cProf].pages.length-1));
+    rAll();renderLib('dLib','',0);
+  }catch{
+    g('loadMsg').textContent='Could not reach CheapDeck. Check Wi-Fi or CheapDeck AP.';
+    g('retryBtn').style.display='inline-flex';
+  }
+}
+
+function updStat(st){
+  g('bleDot').classList.toggle('on',!!st.bleConnected||st.bleSlot===3);
+  g('bleTxt').textContent=(st.bleName||'CheapDeck 1')+(st.hotspot?' • AP':(st.bleSlot===3?' • Wi-Fi Only':(st.bleConnected?' • Connected':' • Idle')));
+  g('pR').textContent=st.bleName||'CheapDeck 1';
+}
+
+async function refreshFromBoard(){
+  g('refBtn').textContent='Syncing...';
+  try{
+    stInfo=await getJson('/api/status');cfg=await getJson('/api/config');
+    if(!Array.isArray(cfg.bleProfiles))cfg.bleProfiles=[-1,-1,-1,-1];
+    updStat(stInfo);
+    cProf=Math.min(stInfo.activeProfile??cfg.activeProfile??0,cfg.profiles.length-1);
+    cPage=Math.min(stInfo.activePage??cfg.activePage??0,Math.max(0,cfg.profiles[cProf].pages.length-1));
+    selIdx=-1;rAll();toast('Synced from board!');
+  }catch{toast('Sync failed');}
+  g('refBtn').textContent='Refresh';
+}
+
+// Convert picked image to compact RGB565 Base64 JSON -> POST /api/img ({id, w, h, b64})
+async function handleImgPick(inp,isBg){
+  const f=inp.files[0];if(!f)return;inp.value='';
+  const img=new Image();
+  img.onload=async()=>{
+    const w=isBg?120:80,h=isBg?90:60;
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    const ctx=cv.getContext('2d');
+    const sc=Math.max(w/img.width,h/img.height);
+    const dw=img.width*sc,dh=img.height*sc;
+    ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);
+    const rgba=ctx.getImageData(0,0,w,h).data;
+    const bytes=new Uint8Array(w*h*2);
+    let p=0;
+    for(let i=0;i<rgba.length;i+=4){
+      const r=rgba[i]>>3,gr=rgba[i+1]>>2,b=rgba[i+2]>>3;
+      const v=(r<<11)|(gr<<5)|b;
+      bytes[p++]=v&255;bytes[p++]=v>>8;
+    }
+    let bin='';
+    for(let i=0;i<bytes.length;i+=8192){
+      bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+    }
+    const b64=btoa(bin);
+    const id=(isBg?'bg_':'t_')+Date.now().toString(36);
+    toast('Uploading picture...');
+    try{
+      const r=await fetch('/api/img',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,w,h,b64})});
+      if(!r.ok)throw 0;
+      imgPreviews[id]=cv.toDataURL('image/jpeg',0.85);
+      if(isBg){pg().bgImg=id;rGrid();}
+      else if(selIdx>=0){pg().tiles[selIdx].img=id;rGrid();rInsp(mob()?'mInsp':'dInsp');}
+      toast('Picture saved! Tap Apply.');
+    }catch{toast('Picture upload failed');}
+  };
+  img.src=URL.createObjectURL(f);
+}
+function clearBgImg(){pg().bgImg='';rGrid();toast('Background cleared');}
+
+function rAll(){rProfs();rPgs();rGrid();if(!mob())rInsp('dInsp');}
+function rProfs(){g('profSel').innerHTML=cfg.profiles.map((p,i)=>`<option value="${i}" ${i===cProf?'selected':''}>${esc(p.name||'Profile '+(i+1))}</option>`).join('');}
+function rPgs(){
+  const ps=cfg.profiles[cProf].pages;
+  g('ps').innerHTML=ps.map((p,i)=>`<button class="pp ${i===cPage?'act':''}" onclick="cPage=${i};selIdx=-1;rAll()">${esc(p.name||'Page '+(i+1))}</button>`).join('')+`<button class="pp" onclick="addPg()">+ Page</button>`;
+  g('pL').textContent=`${cfg.profiles[cProf].name} / ${pg().name} (${cPage+1}/${ps.length})`;
+}
+
+function rGrid(){
+  const p=pg(),rows=+p.rows||3,cols=+p.cols||4;
+  g('df').style.backgroundColor=p.bg||'#000';
+  g('df').style.backgroundImage=(p.bgImg&&imgPreviews[p.bgImg])?`url(${imgPreviews[p.bgImg]})`:'none';
+  const gr=g('dg');gr.style.gridTemplateRows=`repeat(${rows},1fr)`;gr.style.gridTemplateColumns=`repeat(${cols},1fr)`;gr.innerHTML='';
+  const occ=Array.from({length:rows},()=>Array(cols).fill(false));
+
+  (p.tiles||[]).forEach((t,i)=>{
+    t.r=Math.max(0,Math.min(rows-1,+t.r||0));t.c=Math.max(0,Math.min(cols-1,+t.c||0));
+    t.rs=Math.max(1,Math.min(rows-t.r,+t.rs||1));t.cs=Math.max(1,Math.min(cols-t.c,+t.cs||1));
+    for(let rr=t.r;rr<t.r+t.rs;rr++)for(let cc=t.c;cc<t.c+t.cs;cc++)occ[rr][cc]=true;
+
+    const d=document.createElement('div');
+    d.className='tl'+(i===selIdx?' sel':'');d.draggable=true;
+    d.style.gridRow=`${t.r+1}/span ${t.rs}`;d.style.gridColumn=`${t.c+1}/span ${t.cs}`;
+    d.style.backgroundColor=t.bg||'#A8C7FA';d.style.color=t.fg||'#041E49';
+    d.style.borderRadius=(t.radius??14)+'px';d.style.border=t.bw>0?`${t.bw}px solid ${t.border||'#2D313A'}`:'none';
+    if(t.img&&imgPreviews[t.img])d.style.backgroundImage=`url(${imgPreviews[t.img]})`;
+
+    if(t.type==='ha_color_circles'){
+      const v=t.rs>t.cs,colsArr=String(t.value||'light.desk|#FFD8A8,#FFFFFF,#FF5252,#448AFF').split('|')[1]?.split(',').filter(Boolean)||['#FFD8A8','#FFFFFF'];
+      d.innerHTML=`<div class="cp ${v?'v':'h'}">${colsArr.map(c=>`<div class="cc" style="background:${esc(c.trim())}"></div>`).join('')}</div>`;
+    }else if(t.type==='vol_capsule'||t.type==='brightness_capsule'||t.type==='ha_bright_capsule'){
+      const v=t.rs>=t.cs,is3=(t.type==='vol_capsule'&&t.value==='3way')||(t.type==='ha_bright_capsule'&&String(t.value||'').endsWith('3way'));
+      const m=t.type==='ha_bright_capsule'?'⏻':'🔇',sg=is3?(v?['+',m,'-']:['-',m,'+']):(v?['+','-']:['-','+']);
+      d.innerHTML=`<div class="cp ${v?'v':'h'}">${sg.map(x=>`<div class="cs">${x}</div>`).join('')}</div>`;
+    }else if(t.type==='ha_bright_slider'){
+      const v=t.rs>t.cs;
+      d.innerHTML=`<div style="display:flex;flex-direction:${v?'column':'row'};align-items:center;justify-content:center;gap:5px;width:100%;height:100%"><div style="background:rgba(255,255,255,.16);border-radius:99px;${v?'width:9px;height:58%':'height:9px;width:60%'};overflow:hidden;display:flex;align-items:flex-end"><div style="background:currentColor;${v?'width:100%;height:65%':'height:100%;width:65%'};border-radius:99px"></div></div><div class="tlb">${esc(t.label||'Slider')}</div></div>`;
+    }else if(t.img){
+      d.innerHTML=t.label?`<div class="tlb pic">${esc(t.label)}</div>`:(imgPreviews[t.img]?'':`<div class="ti">🖼</div>`);
+    }else{
+      const ic=I[t.icon]||'';
+      d.innerHTML=`${ic?`<div class="ti">${ic}</div>`:''}<div class="tlb">${esc(t.label||'')}</div>`;
+    }
+    d.onclick=()=>{selIdx=i;rGrid();if(mob()){rInsp('mInsp');om('inspM');}else rInsp('dInsp');};
+    d.ondragstart=()=>{dragIdx=i;dragAct=null;};
+    d.ondragover=e=>e.preventDefault();
+    d.ondrop=e=>{e.preventDefault();if(dragIdx>=0&&dragIdx!==i){const o=p.tiles[dragIdx],tr=t.r,tc=t.c;t.r=Math.min(o.r,rows-t.rs);t.c=Math.min(o.c,cols-t.cs);o.r=Math.min(tr,rows-o.rs);o.c=Math.min(tc,cols-o.cs);selIdx=dragIdx;dragIdx=-1;rAll();}};
+    gr.appendChild(d);
+  });
+
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    if(occ[r][c])continue;
+    const ce=document.createElement('div');ce.className='ce';ce.style.gridRow=r+1;ce.style.gridColumn=c+1;ce.textContent='+';
+    ce.onclick=()=>{pendSlot={r,c};g('mSrch').value='';renderLib('mLib','',1);om('actM');};
+    ce.ondragover=e=>{e.preventDefault();ce.classList.add('ov');};ce.ondragleave=()=>ce.classList.remove('ov');
+    ce.ondrop=e=>{e.preventDefault();ce.classList.remove('ov');if(dragAct){placeAct(dragAct,r,c);dragAct=null;}else if(dragIdx>=0){const m=p.tiles[dragIdx];m.r=Math.min(r,rows-(+m.rs||1));m.c=Math.min(c,cols-(+m.cs||1));selIdx=dragIdx;dragIdx=-1;rAll();}};
+    gr.appendChild(ce);
+  }
+}
+
+function renderLib(cid,q,isP){
+  q=(q||'').toLowerCase().trim();
+  g(cid).innerHTML=LIB.map(cat=>{
+    const f=cat.i.filter(x=>!q||x.n.toLowerCase().includes(q)||cat.c.toLowerCase().includes(q));
+    if(!f.length)return '';
+    return `<div class="ch">${cat.c}</div>`+f.map(x=>{
+      const enc=encodeURIComponent(JSON.stringify(x));
+      return `<div class="li" draggable="${!isP}" ondragstart="dragAct=JSON.parse(decodeURIComponent('${enc}'));dragIdx=-1" onclick="pickAct('${enc}',${isP})"><b>${I[x.ic]||'⌨'}</b><span>${x.n}</span></div>`;
+    }).join('');
+  }).join('');
+}
+
+function pickAct(enc,isP){
+  const a=JSON.parse(decodeURIComponent(enc));
+  if(isP&&pendSlot){placeAct(a,pendSlot.r,pendSlot.c);cm('actM');if(mob()){rInsp('mInsp');om('inspM');}}
+  else{
+    const p=pg(),rows=+p.rows||3,cols=+p.cols||4,occ=Array.from({length:rows},()=>Array(cols).fill(false));
+    p.tiles.forEach(t=>{for(let r=t.r;r<Math.min(rows,t.r+(+t.rs||1));r++)for(let c=t.c;c<Math.min(cols,t.c+(+t.cs||1));c++)occ[r][c]=true;});
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if(!occ[r][c]){placeAct(a,r,c);return;}
+    toast('Page is full!');
+  }
+}
+
+function placeAct(a,r,c){
+  pg().tiles.push({r,c,rs:a.rs||1,cs:a.cs||1,label:a.l??a.n,icon:a.ic||'none',type:a.t,value:a.v||'',bg:a.bg||'#A8C7FA',fg:a.fg||'#041E49',border:'#2D313A',bw:0,radius:14,img:''});
+  selIdx=pg().tiles.length-1;rAll();
+}
+
+function valHtml(t){
+  if(t.type==='media')return `<label>Media</label><select onchange="uT('value',this.value)">`+[['playpause','Play/Pause'],['next','Next'],['prev','Prev'],['stop','Stop'],['volup','Vol +'],['voldown','Vol -'],['mute','Mute'],['assistant','Voice Assistant (0xCF)'],['search','Assistant / Search (0x221)']].map(([v,l])=>`<option value="${v}" ${t.value===v?'selected':''}>${l}</option>`).join('')+`</select>`;
+  if(t.type==='vol_capsule')return `<label>Mode</label><select onchange="uT('value',this.value)"><option value="3way" ${t.value==='3way'?'selected':''}>3-Way (+/M/-)</option><option value="2way" ${t.value==='2way'?'selected':''}>2-Way (+/-)</option></select>`;
+  if(t.type==='ble_set')return `<label>Target Device</label><select onchange="uT('value',this.value)"><option value="0" ${t.value==='0'?'selected':''}>CheapDeck 1</option><option value="1" ${t.value==='1'?'selected':''}>CheapDeck 2</option><option value="2" ${t.value==='2'?'selected':''}>CheapDeck 3</option><option value="3" ${t.value==='3'?'selected':''}>None (Wi-Fi Only)</option></select>`;
+  if(t.type==='profile')return `<label>Target Profile</label><select onchange="uT('value',this.value)">${cfg.profiles.map((p,i)=>`<option value="${i}" ${String(t.value)===String(i)?'selected':''}>${esc(p.name||'Profile '+(i+1))}</option>`).join('')}</select>`;
+  if(t.type==='ducky')return `<label>DuckyScript (GUI, DELAY, STRING, ENTER, REPEAT...)</label><textarea oninput="uT('value',this.value)">${esc(t.value||'')}</textarea>`;
+  if(t.type==='ha_light_onoff'){
+    const p=String(t.value||'light.desk|toggle').split('|');
+    return `<div style="display:grid;grid-template-columns:1fr 84px;gap:5px"><div><label>Light Entity (No Color)</label><input type="text" value="${esc(p[0])}" oninput="uT('value',this.value+'|${p[1]||'toggle'}')"></div><div><label>Action</label><select onchange="uT('value','${esc(p[0])}|'+this.value)"><option value="toggle" ${p[1]==='toggle'?'selected':''}>Toggle</option><option value="on" ${p[1]==='on'?'selected':''}>On</option><option value="off" ${p[1]==='off'?'selected':''}>Off</option></select></div></div>`;
+  }
+  if(t.type==='ha_color_circles'){
+    const p=String(t.value||'light.desk|#FFD8A8,#FFFFFF,#FF5252,#448AFF').split('|');
+    const cols=(p[1]||'#FFD8A8,#FFFFFF').split(',').filter(Boolean);
+    return `<label>Light Entity &amp; Color Circles (${cols.length})</label>
+      <input type="text" value="${esc(p[0])}" placeholder="light.desk" oninput="uCapCol(this.value,null)" style="margin-bottom:5px">
+      <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+        ${cols.map((c,idx)=>`<input type="color" value="${c.trim()}" style="width:32px;height:28px;padding:1px" oninput="uCapCol(null,${idx},this.value)">`).join('')}
+        ${cols.length<8?`<button class="btn bs sm" onclick="uCapCol(null,-1,'#A8C7FA')">+</button>`:''}
+        ${cols.length>1?`<button class="btn bd sm" onclick="uCapCol(null,-2)">-</button>`:''}
+      </div>`;
+  }
+  if(t.type==='ha_light_color'){
+    const p=String(t.value||'light.desk|#FFD8A8|on').split('|');
+    return `<div style="display:grid;grid-template-columns:1fr 50px 80px;gap:5px"><div><label>Entity</label><input type="text" value="${esc(p[0])}" oninput="uHaL(this.value,null,null)"></div><div><label>Color</label><input type="color" value="${p[1]||'#FFD8A8'}" oninput="uHaL(null,this.value,null)"></div><div><label>Mode</label><select onchange="uHaL(null,null,this.value)"><option value="on" ${p[2]==='on'?'selected':''}>On</option><option value="toggle" ${p[2]==='toggle'?'selected':''}>Toggle</option><option value="off" ${p[2]==='off'?'selected':''}>Off</option></select></div></div>`;
+  }
+  if(t.type==='ha_bright_capsule'){
+    const p=String(t.value||'light.desk|3way').split('|');
+    return `<div style="display:grid;grid-template-columns:1fr 94px;gap:5px"><div><label>Entity</label><input type="text" value="${esc(p[0])}" oninput="uT('value',this.value+'|${p[1]||'3way'}')"></div><div><label>Mode</label><select onchange="uT('value','${esc(p[0])}|'+this.value)"><option value="3way" ${p[1]==='3way'?'selected':''}>3-Way</option><option value="2way" ${p[1]==='2way'?'selected':''}>2-Way</option></select></div></div>`;
+  }
+  if(t.type==='json_widget'){
+    const p=String(t.value||'||').split('|');
+    return `<div style="display:flex;gap:5px;align-items:flex-end">
+      <div style="flex:1"><label>JSON URL (SQM / API)</label><input type="text" id="jwUrl" value="${esc(p[0]||'')}" placeholder="http://192.168.1.50/json" oninput="uJw()"></div>
+      <button class="btn bp sm" id="jwFetchBtn" onclick="fetchJsonFields()">Fetch Fields</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1.3fr 60px;gap:5px;margin-top:5px">
+      <div><label>Pick Value to Display</label><select id="jwPick" onchange="pickJsonField(this.value)"><option value="${esc(p[1]||'')}">${p[1]?esc(p[1]):'-- Tap Fetch Fields --'}</option></select></div>
+      <div><label>Unit</label><input type="text" id="jwUnit" value="${esc(p[2]||'')}" placeholder="mag" oninput="uJw()"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+      <input type="text" id="jwPath" value="${esc(p[1]||'')}" placeholder="Key path (auto-filled)" style="font-size:11px;padding:4px 8px;flex:1" oninput="uJw()">
+      <span id="jwTestRes" style="font-size:11px;color:var(--mu)"></span>
+    </div>`;
+  }
+  if(t.type==='raw_widget'){
+    const p=String(t.value||'|').split('|');
+    return `<div style="display:grid;grid-template-columns:1fr 64px;gap:5px">
+      <div><label>Raw URL (ThingSpeak / Plain Text)</label><input type="text" id="rwUrl" value="${esc(p[0]||'')}" placeholder="https://api.thingspeak.com/.../last.txt" oninput="uRw()"></div>
+      <div><label>Unit</label><input type="text" id="rwUnit" value="${esc(p[1]||'')}" placeholder="°C" oninput="uRw()"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:5px">
+      <button class="btn bp sm" id="rwTestBtn" onclick="testRawWidget()">Test Fetch</button>
+      <span id="rwTestRes" style="font-size:11px;color:var(--mu)"></span>
+    </div>`;
+  }
+  const mp={shortcut:'Shortcut (CTRL+C)',text:'Text Macro',multi:'Sequence (; sep)',ha:'service|entity_id',ha_color_picker:'Light Entity',ha_bright_slider:'Light Entity',ha_bright_up:'Light Entity',ha_bright_down:'Light Entity',ha_sensor:'Sensor Entity',custom_qr:'QR URL / Text',webhook:'Webhook URL',page:'Page Index (0+)'};
+  if(mp[t.type])return `<label>${mp[t.type]}</label><input type="text" value="${esc(t.value||'')}" oninput="uT('value',this.value)">`;
+  return `<label>Params</label><input type="text" value="None" disabled>`;
+}
+
+function uJw(){
+  const u=g('jwUrl')?.value||'',p=g('jwPath')?.value||'',un=g('jwUnit')?.value||'';
+  uT('value',`${u}|${p}|${un}`);
+}
+
+function flattenJson(obj,prefix='',out=[]){
+  if(obj===null||typeof obj!=='object'){
+    if(prefix)out.push([prefix,String(obj)]);
+    return out;
+  }
+  if(Array.isArray(obj)){
+    obj.forEach((v,i)=>flattenJson(v,prefix?`${prefix}.${i}`:String(i),out));
+  }else{
+    Object.keys(obj).forEach(k=>flattenJson(obj[k],prefix?`${prefix}.${k}`:k,out));
+  }
+  return out;
+}
+
+function pickJsonField(path){
+  if(g('jwPath'))g('jwPath').value=path;
+  uJw();
+}
+
+async function smartFetchText(u){
+  // 1) Fetch directly from PC/phone browser first (fast, supports HTTPS, zero ESP32 load)
+  try{
+    const ctl=new AbortController();
+    const tm=setTimeout(()=>ctl.abort(),6000);
+    const r=await fetch(u,{signal:ctl.signal,cache:'no-store'});
+    clearTimeout(tm);
+    if(r.ok)return {text:await r.text(),via:'PC'};
+  }catch{}
+  // 2) Fallback to ESP32 proxy only if browser CORS blocked it (strict 5s timeout)
+  const ctl2=new AbortController();
+  const tm2=setTimeout(()=>ctl2.abort(),5000);
+  const r2=await fetch('/api/proxy-get',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({url:u}),
+    signal:ctl2.signal
+  });
+  clearTimeout(tm2);
+  const d=await r2.json();
+  if(!d.ok)throw new Error(d.msg||'Fetch failed');
+  return {text:String(d.body||''),via:'CYD'};
+}
+
+async function fetchJsonFields(){
+  const u=g('jwUrl')?.value.trim()||'';
+  if(!u)return toast('Enter a JSON URL first');
+  g('jwFetchBtn').textContent='Fetching...';
+  g('jwTestRes').textContent='';
+  try{
+    const {text,via}=await smartFetchText(u);
+    const parsed=JSON.parse(text);
+    const items=flattenJson(parsed);
+    if(!items.length)throw new Error('No fields found');
+    const cur=g('jwPath')?.value||'';
+    const sel=g('jwPick');
+    sel.innerHTML=items.map(([k,v])=>`<option value="${esc(k)}" ${k===cur?'selected':''}>${esc(k)} = ${esc(v.slice(0,28))}</option>`).join('');
+    if(!cur||!items.some(([k])=>k===cur)){
+      sel.selectedIndex=0;
+      pickJsonField(items[0][0]);
+    }
+    g('jwTestRes').textContent=`Found ${items.length} fields (via ${via})`;
+    g('jwTestRes').style.color='var(--ok)';
+  }catch(e){
+    g('jwTestRes').textContent=e.name==='AbortError'?'Timed out':(e.message||'Fetch/JSON error');
+    g('jwTestRes').style.color='var(--dg)';
+  }
+  g('jwFetchBtn').textContent='Fetch Fields';
+}
+
+function uRw(){
+  const u=g('rwUrl')?.value||'',un=g('rwUnit')?.value||'';
+  uT('value',`${u}|${un}`);
+}
+
+async function testRawWidget(){
+  const u=g('rwUrl')?.value.trim()||'';
+  if(!u)return toast('Enter a URL first');
+  g('rwTestBtn').textContent='Fetching...';
+  g('rwTestRes').textContent='';
+  try{
+    const {text,via}=await smartFetchText(u);
+    const firstLine=text.trim().split("\n")[0].trim();
+    g('rwTestRes').textContent=`Value: ${firstLine.slice(0,24)} (${via})`;
+    g('rwTestRes').style.color='var(--ok)';
+  }catch(e){
+    g('rwTestRes').textContent=e.name==='AbortError'?'Timed out':(e.message||'Fetch failed');
+    g('rwTestRes').style.color='var(--dg)';
+  }
+  g('rwTestBtn').textContent='Test Fetch';
+}
+
+function uCapCol(ent,idx,val){
+  const t=pg().tiles[selIdx];if(!t)return;
+  const p=String(t.value||'light.desk|#FFD8A8,#FFFFFF').split('|');
+  const e=ent!==null?ent:p[0];
+  const cols=(p[1]||'#FFD8A8,#FFFFFF').split(',').filter(Boolean);
+  if(idx===-1)cols.push(val);
+  else if(idx===-2)cols.pop();
+  else if(idx!==null&&idx>=0)cols[idx]=val;
+  t.value=e+'|'+cols.join(',');
+  rGrid();if(idx<0)rInsp(mob()?'mInsp':'dInsp');
+}
+
+function rInsp(cid){
+  const el=g(cid),p=pg();
+  if(selIdx<0||selIdx>=p.tiles.length){el.innerHTML='<div class="ie">Select a key to edit, or tap + on an empty slot to add an action.</div>';return;}
+  const t=p.tiles[selIdx];
+  const tp=[['shortcut','Hotkey'],['ducky','DuckyScript'],['media','Media/Vol'],['vol_capsule','Vol Capsule'],['ble_next','Next Device'],['ble_prev','Prev Device'],['ble_set','Set Device'],['profile_next','Next Profile'],['profile_prev','Prev Profile'],['profile','Set Profile'],['page_next','Next Page'],['page_prev','Prev Page'],['page','Jump Page'],['brightness_capsule','Bright Capsule'],['brightness_up','Bright +'],['brightness_down','Bright -'],['toggle_sleep','Auto-Sleep'],['ha_light_onoff','HA Light On/Off'],['ha_color_circles','HA Color Circles'],['ha_light_color','HA Light Color'],['ha_color_picker','HA Color Wheel'],['ha_bright_capsule','HA Dim Capsule'],['ha_bright_slider','HA Dim Slider'],['ha_bright_up','HA Light +'],['ha_bright_down','HA Light -'],['ha_sensor','HA Sensor'],['ha','HA Service'],['picture_frame','Picture Frame'],['json_widget','JSON Value'],['raw_widget','Raw Value (ThingSpeak)'],['text','Text Macro'],['multi','Multi-Action'],['weather','Weather'],['clock','Clock'],['webhook','Webhook'],['show_qr','Web QR'],['custom_qr','Custom QR'],['open_qs','Quick Settings']];
+  el.innerHTML=`<div class="fg">
+    <div><label>Label</label><input type="text" value="${esc(t.label||'')}" oninput="uT('label',this.value)"></div>
+    <div><label>Type</label><select onchange="uT('type',this.value,1)">${(t.type&&!tp.some(([v])=>v===t.type)?[[t.type,t.type],...tp]:tp).map(([v,l])=>`<option value="${esc(v)}" ${t.type===v?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
+    <div class="s2">${valHtml(t)}</div>
+    <div><label>Row Span</label><select onchange="uT('rs',+this.value)">${[1,2,3,4].map(n=>`<option ${(+t.rs||1)===n?'selected':''}>${n}</option>`).join('')}</select></div>
+    <div><label>Col Span</label><select onchange="uT('cs',+this.value)">${[1,2,3,4,5].map(n=>`<option ${(+t.cs||1)===n?'selected':''}>${n}</option>`).join('')}</select></div>
+    <div><label>Fill</label><input type="color" value="${t.bg||'#A8C7FA'}" oninput="uT('bg',this.value)"></div>
+    <div><label>Text/Icon</label><input type="color" value="${t.fg||'#041E49'}" oninput="uT('fg',this.value)"></div>
+    <div><label>Border</label><input type="color" value="${t.border||'#2D313A'}" oninput="uT('border',this.value)"></div>
+    <div><label>Border W</label><input type="number" min="0" max="6" value="${t.bw||0}" oninput="uT('bw',+this.value||0)"></div>
+    <div><label>Radius</label><input type="number" min="0" max="30" value="${t.radius??14}" oninput="uT('radius',+this.value||0)"></div>
+    <div><label>Swatches</label><div class="sws">${SWS.map(s=>`<div class="sw" style="background:${s[0]}" onclick="uT('bg','${s[0]}');uT('fg','${s[1]}',1)"></div>`).join('')}</div></div>
+    <div class="s4" style="display:flex;gap:8px;align-items:center">
+      <button class="btn bs sm" onclick="g('tileImgPick').click()">${t.img?'Change Full Picture':'Set Full Picture'}</button>
+      ${t.img?`<button class="btn bd sm" onclick="uT('img','',1)">Remove Picture</button><span style="font-size:11px;color:var(--ok)">Picture attached</span>`:''}
+    </div>
+    <div class="s4"><label>Icon</label><div class="ig">${Object.keys(I).map(k=>`<div class="io ${(t.icon||'none')===k?'act':''}" onclick="uT('icon','${k}',1)">${k==='none'?'<span style="font-size:10px">Off</span>':I[k]}</div>`).join('')}</div></div>
+    <div class="s4" style="display:flex;justify-content:space-between;gap:6px">
+      <div style="display:flex;gap:5px"><button class="btn bs sm" onclick="nudge(0,-1)">L</button><button class="btn bs sm" onclick="nudge(0,1)">R</button><button class="btn bs sm" onclick="nudge(-1,0)">U</button><button class="btn bs sm" onclick="nudge(1,0)">D</button></div>
+      <button class="btn bd sm" onclick="pg().tiles.splice(selIdx,1);selIdx=-1;cm('inspM');rAll()">Delete Key</button>
+    </div>
+  </div>`;
+}
+
+function uT(k,v,re){
+  const p=pg(),t=p.tiles[selIdx];if(!t)return;
+  const rows=+p.rows||3,cols=+p.cols||4;
+  if(k==='rs'){t.rs=Math.max(1,Math.min(rows,+v||1));if((+t.r||0)+t.rs>rows)t.r=rows-t.rs;re=1;}
+  else if(k==='cs'){t.cs=Math.max(1,Math.min(cols,+v||1));if((+t.c||0)+t.cs>cols)t.c=cols-t.cs;re=1;}
+  else t[k]=v;
+  rGrid();if(re)rInsp(mob()?'mInsp':'dInsp');
+}
+function nudge(dr,dc){
+  const p=pg(),t=p.tiles[selIdx];if(!t)return;
+  t.r=Math.max(0,Math.min((+p.rows||3)-(+t.rs||1),(+t.r||0)+dr));
+  t.c=Math.max(0,Math.min((+p.cols||4)-(+t.cs||1),(+t.c||0)+dc));
+  rGrid();
+}
+function uHaL(e,c,m){const t=pg().tiles[selIdx];if(!t)return;const p=String(t.value||'light.desk|#FFD8A8|on').split('|');t.value=`${e!==null?e:p[0]}|${c!==null?c:p[1]}|${m!==null?m:p[2]}`;}
+function selProf(i){cProf=+i;cPage=0;selIdx=-1;cfg.activeProfile=cProf;rAll();}
+function addProf(){cfg.profiles.push({name:'Profile '+(cfg.profiles.length+1),pages:[{name:'Home',rows:3,cols:4,bg:'#000000',bgImg:'',tiles:[]}]});cProf=cfg.profiles.length-1;cPage=0;selIdx=-1;rAll();}
+function delProf(){if(cfg.profiles.length<2)return toast('Keep at least 1 profile');cfg.profiles.splice(cProf,1);cProf=0;cPage=0;selIdx=-1;rAll();}
+function addPg(){const ps=cfg.profiles[cProf].pages;ps.push({name:'Page '+(ps.length+1),rows:3,cols:4,bg:'#000000',bgImg:'',tiles:[]});cPage=ps.length-1;selIdx=-1;rAll();}
+function openPgM(){const p=pg();g('pgN').value=p.name||'';g('pgB').value=p.bg||'#000000';g('pgR').value=p.rows||3;g('pgC').value=p.cols||4;om('pgM');}
+function uPg(k,v){pg()[k]=v;rPgs();rGrid();}
+function delPg(){const ps=cfg.profiles[cProf].pages;if(ps.length<2)return toast('Keep at least 1 page');ps.splice(cPage,1);cPage=0;selIdx=-1;cm('pgM');rAll();}
+function syncCol(all){
+  const bg=g('syBg').value,fg=g('syFg').value,bd=g('syBd').value,pb=g('syPg').value;
+  const fn=p=>{p.bg=pb;(p.tiles||[]).forEach(t=>{t.bg=bg;t.fg=fg;t.border=bd;});};
+  if(all)cfg.profiles.forEach(pr=>pr.pages.forEach(fn));else fn(pg());
+  rAll();toast('Color scheme synced!');
+}
+function dl(o,n){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));a.download=n;a.click();}
+function expProf(){dl({cheapdeckProfile:true,profile:cfg.profiles[cProf]},'cheapdeck_profile.json');}
+function impP(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result),p=d.profile||d;if(!Array.isArray(p.pages))throw 0;cfg.profiles.push(p);cProf=cfg.profiles.length-1;cPage=0;selIdx=-1;rAll();toast('Profile imported! Tap Apply.');}catch{toast('Invalid JSON');}};r.readAsText(f);inp.value='';}
+function impA(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.profiles))throw 0;cfg=d;cProf=0;cPage=0;selIdx=-1;cm('setM');rAll();toast('Settings imported! Tap Apply.');}catch{toast('Invalid backup');}};r.readAsText(f);inp.value='';}
+
+function openSet(){
+  setBackup=JSON.parse(JSON.stringify(cfg));
+  g('sBr').value=cfg.brightness||85;g('sBrV').textContent=cfg.brightness||85;
+  g('sSlp').value=cfg.autoSleep!==false?'true':'false';g('sSec').value=cfg.sleepSec||60;
+  g('sAutoP').value=cfg.bleAutoProfile?'true':'false';
+  const devs=['BLE 1','BLE 2','BLE 3','None'];
+  if(!Array.isArray(cfg.bleProfiles))cfg.bleProfiles=[-1,-1,-1,-1];
+  g('devProfMap').innerHTML=devs.map((nm,idx)=>`<div><label>${nm}</label><select onchange="cfg.bleProfiles[${idx}]=+this.value"><option value="-1">No switch</option>${cfg.profiles.map((pr,pi)=>`<option value="${pi}" ${cfg.bleProfiles[idx]===pi?'selected':''}>${esc(pr.name)}</option>`).join('')}</select></div>`).join('');
+  g('sApP').value=stInfo.apPass||'';g('sW1').value=stInfo.wifiSsid||'';g('sW2').value=stInfo.wifiSsid2||'';
+  g('sP1').value='';g('sP2').value='';
+  g('sPN').value=cfg.profiles[cProf].name||'';
+  g('sWP').value=cfg.weather?.provider||'open-meteo';g('sWC').value=cfg.weather?.city||'';
+  g('sWLa').value=cfg.weather?.lat||'';g('sWLo').value=cfg.weather?.lon||'';
+  g('sTZ').value=Math.round((cfg.clockOffset||3600)/3600);
+  g('sHaU').value=cfg.ha?.url||'';g('sHaT').value=cfg.ha?.token||'';
+  g('haTestRes').textContent='';
+  fArmed=false;g('fRstBtn').textContent='Factory Reset Device';
+  om('setM');
+}
+
+function cancelSet(){
+  if(setBackup){cfg=setBackup;setBackup=null;rAll();}
+  cm('setM');toast('Settings discarded');
+}
+function saveSet(){
+  setBackup=null;cm('setM');rAll();applyCfg();
+}
+
+async function testHa(){
+  g('haTestBtn').textContent='Testing...';g('haTestRes').textContent='';
+  try{
+    const r=await fetch('/api/test-ha',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:g('sHaU').value.trim(),token:g('sHaT').value.trim()})});
+    const d=await r.json();
+    g('haTestRes').textContent=d.msg||(d.ok?'OK':'Failed');
+    g('haTestRes').style.color=d.ok?'var(--ok)':'var(--dg)';
+  }catch{g('haTestRes').textContent='Request failed';g('haTestRes').style.color='var(--dg)';}
+  g('haTestBtn').textContent='Test Home Assistant';
+}
+
+async function saveNet(){
+  const apPass=g('sApP').value.trim(),ssid=g('sW1').value.trim(),pass=g('sP1').value,ssid2=g('sW2').value.trim(),pass2=g('sP2').value;
+  if(apPass.length>0&&apPass.length<8)return toast('Hotspot password must be 8+ chars');
+  const body={apPass,ssid2,pass2};
+  if(ssid&&pass)Object.assign(body,{ssid,pass});
+  const r=await fetch('/api/setup-wifi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r.ok){stInfo.apPass=apPass;toast('Network settings saved!');}else toast('Save failed');
+}
+
+async function saveWifiSetup(){
+  const ssid=g('wSsid').value.trim(),pass=g('wPass').value,ssid2=g('wSsid2').value.trim(),pass2=g('wPass2').value,apPass=g('wApPass').value.trim();
+  if(!ssid)return toast('Enter Main Wi-Fi SSID');
+  if(apPass.length>0&&apPass.length<8)return toast('Hotspot password must be 8+ chars');
+  const r=await fetch('/api/setup-wifi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ssid,pass,ssid2,pass2,apPass})});
+  if(r.ok)toast('Saved! Now tap Reboot.');else toast('Save failed');
+}
+
+async function applyCfg(){
+  g('appBtn').textContent='Saving...';
+  try{
+    cfg.activeProfile=cProf;cfg.activePage=cPage;
+    const r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)});
+    toast(r.ok?'Applied to CheapDeck!':'Save error');
+  }catch{toast('Connection error');}
+  g('appBtn').textContent='Apply';
+}
+
+async function factoryReset(){
+  if(!fArmed){fArmed=true;g('fRstBtn').textContent='Tap Again to Confirm';setTimeout(()=>{fArmed=false;if(g('fRstBtn'))g('fRstBtn').textContent='Factory Reset Device';},4500);return;}
+  await fetch('/api/factory-reset',{method:'POST'}).catch(()=>{});toast('Factory resetting...');
+}
+async function rebootDevice(){await fetch('/api/reboot',{method:'POST'}).catch(()=>{});toast('Rebooting...');}
+init();
+</script>
+</body>
+</html>
