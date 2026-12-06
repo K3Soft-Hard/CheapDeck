@@ -29,7 +29,10 @@ input[type=color]{width:100%;height:34px;border:1px solid var(--bd);border-radiu
 .dbar{width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .pg{display:flex;align-items:center;gap:6px}.pg select{width:auto;min-width:120px;padding:6px 10px;font-size:12px}
 .df{width:100%;max-width:510px;aspect-ratio:4/3;background:#000;background-size:cover;background-position:center;border:2px solid var(--bd);border-radius:18px;padding:9px;display:flex;flex-direction:column;gap:7px}
-.dsb{height:22px;background:rgba(19,20,23,.92);border-radius:8px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--mu)}
+.df.port{max-width:290px;aspect-ratio:3/4}
+.df.port .tlb{font-size:10px;line-height:1.1}.df.port .ti{font-size:15px}
+.dsb{height:22px;background:rgba(19,20,23,.92);border-radius:8px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--mu)}
+.dsb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .dg{flex:1;display:grid;gap:7px;min-height:0}
 .ce{border:1.5px dashed var(--bd);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#4A4F5C;font-size:20px;cursor:pointer;background:rgba(0,0,0,.25)}
 .ce:hover,.ce.ov{border-color:var(--ac);background:rgba(168,199,250,.12);color:var(--ac)}
@@ -118,7 +121,11 @@ input[type=color]{width:100%;height:34px;border:1px solid var(--bd);border-radiu
         <div class="dbar">
           <div class="pg">
             <select id="profSel" onchange="selProf(this.value)"></select>
-            <button class="btn bs sm" onclick="addProf()">+</button>
+            <select id="profOrient" onchange="setProfOrient(this.value)" title="Profile Category &amp; Orientation"><option value="landscape">Landscape</option><option value="portrait">Portrait</option><option value="sleep_land">Sleep (Bedside)</option></select>
+            <button class="btn bs sm" onclick="addProf()" title="New Profile">+</button>
+            <button class="btn bs sm" onclick="openRenProf()" title="Rename Profile">Ren</button>
+            <button class="btn bs sm" id="hideProfBtn" onclick="togHideProf()" title="Hide/Show Profile on CYD">Hide</button>
+            <button class="btn bd sm" onclick="delProf()" title="Delete Profile">Del</button>
             <button class="btn bs sm" onclick="openPgM()">Grid</button>
           </div>
           <div style="display:flex;gap:6px">
@@ -159,13 +166,13 @@ input[type=color]{width:100%;height:34px;border:1px solid var(--bd);border-radiu
     <div class="fg">
       <div class="s2"><label>Page Name</label><input type="text" id="pgN" oninput="uPg('name',this.value)"></div>
       <div class="s2"><label>Page BG Color</label><input type="color" id="pgB" oninput="uPg('bg',this.value)"></div>
-      <div><label>Rows</label><select id="pgR" onchange="uPg('rows',+this.value)"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
-      <div><label>Cols</label><select id="pgC" onchange="uPg('cols',+this.value)"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div><label>Rows</label><select id="pgR" onchange="uPg('rows',+this.value)"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      <div><label>Cols</label><select id="pgC" onchange="uPg('cols',+this.value)"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
       <div class="s2" style="display:flex;align-items:flex-end;gap:6px">
         <button class="btn bs sm" style="flex:1" onclick="g('bgImgPick').click()">Set BG Picture</button>
         <button class="btn bd sm" onclick="clearBgImg()">Clear</button>
       </div>
-      <div class="s4"><button class="btn bd sm" style="width:100%" onclick="delPg()">Delete Page</button></div>
+      <div class="s4" style="display:flex;gap:8px"><button class="btn bs sm" style="flex:1" onclick="dupPg()">Duplicate Page</button><button class="btn bd sm" style="flex:1" onclick="delPg()">Delete Page</button></div>
     </div>
   </div>
 </div>
@@ -189,9 +196,59 @@ input[type=color]{width:100%;height:34px;border:1px solid var(--bd);border-radiu
     </div>
 
     <div class="sec">
+      <label>Startup Defaults &amp; Portrait Rotation</label>
+      <div class="fg">
+        <div class="s2"><label>Startup Device</label><select id="sStartDev" onchange="cfg.startupDevice=+this.value"><option value="-1">Last Used</option><option value="0">CheapDeck 1</option><option value="1">CheapDeck 2</option><option value="2">CheapDeck 3</option><option value="3">None (Wi-Fi Only)</option></select></div>
+        <div class="s2"><label>Startup Profile</label><select id="sStartProf" onchange="cfg.startupProfile=+this.value"></select></div>
+        <div class="s4"><label>Portrait Rotation (USB Cable Side)</label><select id="sPortFlip" onchange="cfg.portraitFlip=(this.value==='true')"><option value="false">Standard (USB Cable at Top)</option><option value="true">Flipped 180°</option></select></div>
+      </div>
+    </div>
+
+    <div class="sec">
       <label>Auto-Switch Profile by Device</label>
       <select id="sAutoP" onchange="cfg.bleAutoProfile=(this.value==='true')"><option value="false">Disabled</option><option value="true">Enabled</option></select>
       <div class="fg" id="devProfMap"></div>
+    </div>
+
+    
+    <div class="sec">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+        <label style="margin:0">BLE Devices (<span id="bleCntLbl">3</span> / 6)</label>
+        <div style="display:flex;gap:5px">
+          <button class="btn bs sm" onclick="remBleDev()">- Remove</button>
+          <button class="btn bp sm" onclick="addBleDev()">+ Add BLE</button>
+        </div>
+      </div>
+      <div class="fg" id="bleNamesList"></div>
+    </div>
+
+    <div class="sec">
+      <label>Auto-Brightness (Built-in Light Sensor)</label>
+      <div class="fg">
+        <div class="s2"><label>Auto-Brightness</label><select id="sAutoBr" onchange="cfg.autoBright=(this.value==='true')"><option value="false">Disabled</option><option value="true">Enabled (LDR)</option></select></div>
+        <div><label>Min %</label><input type="number" id="sAbMin" min="10" max="90" value="15" oninput="cfg.autoBrightMin=Math.max(10,Math.min(90,+this.value||15))"></div>
+        <div><label>Max %</label><input type="number" id="sAbMax" min="20" max="100" value="100" oninput="cfg.autoBrightMax=Math.max(20,Math.min(100,+this.value||100))"></div>
+        <div class="s4"><label>Sensor Polarity</label><select id="sAbInv" onchange="cfg.autoBrightInvert=(this.value==='true')"><option value="false">Standard CYD</option><option value="true">Inverted</option></select></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <label>Hide Profile Categories on CYD</label>
+      <div class="fg">
+        <div><label>Landscape</label><select id="sHidLand" onchange="cfg.hideCatLand=(this.value==='true')"><option value="false">Show</option><option value="true">Hide</option></select></div>
+        <div><label>Portrait</label><select id="sHidPort" onchange="cfg.hideCatPort=(this.value==='true')"><option value="false">Show</option><option value="true">Hide</option></select></div>
+        <div class="s2"><label>Sleep (Bedside)</label><select id="sHidSlp" onchange="cfg.hideCatSleep=(this.value==='true')"><option value="false">Show</option><option value="true">Hide</option></select></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <label>Sleep / Bedside Profile Settings</label>
+      <div class="fg">
+        <div><label>Sleep Bright %</label><input type="number" id="sSlpBr" min="5" max="100" value="15" oninput="cfg.sleepBrightness=Math.max(5,Math.min(100,+this.value||15))"></div>
+        <div><label>To Clock (s)</label><input type="number" id="sSlpCk" min="5" max="600" value="15" oninput="cfg.sleepClockSec=Math.max(5,+this.value||15)"></div>
+        <div><label>Clock Off (s)</label><input type="number" id="sSlpOf" min="5" max="3600" value="30" oninput="cfg.sleepOffSec=Math.max(5,+this.value||30)"></div>
+        <div><label>Clock Color</label><input type="color" id="sSlpCl" value="#666666" oninput="cfg.sleepClockColor=this.value"></div>
+      </div>
     </div>
 
     <div class="sec">
@@ -245,7 +302,7 @@ input[type=color]{width:100%;height:34px;border:1px solid var(--bd);border-radiu
     <div class="sec">
       <label>Backup &amp; Device</label>
       <div style="display:flex;gap:8px">
-        <button class="btn bs sm" style="flex:1" onclick="dl(cfg,'cheapdeck_backup.json')">Export All</button>
+        <button class="btn bs sm" style="flex:1" onclick="expAll()">Export All</button>
         <button class="btn bs sm" style="flex:1" onclick="g('impAll').click()">Import All</button>
       </div>
       <div style="display:flex;gap:8px">
@@ -261,6 +318,25 @@ input[type=color]{width:100%;height:34px;border:1px solid var(--bd);border-radiu
 <input type="file" id="impAll" accept=".json" style="display:none" onchange="impA(this)">
 <input type="file" id="bgImgPick" accept="image/*" style="display:none" onchange="handleImgPick(this,true)">
 <input type="file" id="tileImgPick" accept="image/*" style="display:none" onchange="handleImgPick(this,false)">
+<div class="mb" id="confM" style="z-index:150" onclick="if(event.target===this)cm('confM')">
+  <div class="mc" style="max-width:360px">
+    <div class="mh"><h2 id="confT">Are you sure?</h2></div>
+    <p id="confMsg" style="font-size:13px;color:var(--mu);line-height:1.4"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+      <button class="btn bs sm" onclick="cm('confM')">Cancel</button>
+      <button class="btn bd sm" id="confOk">Delete</button>
+    </div>
+  </div>
+</div>
+<div class="mb" id="renProfM" style="z-index:150" onclick="if(event.target===this)cm('renProfM')">
+  <div class="mc" style="max-width:360px">
+    <div class="mh"><h2>Rename Profile</h2><button class="btn bs sm" onclick="cm('renProfM')">Cancel</button></div>
+    <div><label>Profile Name</label><input type="text" id="renProfInp" maxlength="24" placeholder="Profile name" onkeydown="if(event.key==='Enter')saveRenProf()"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+      <button class="btn bp sm" onclick="saveRenProf()">Save Name</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -288,13 +364,30 @@ const LIB=[
     {n:"Next Track",t:"media",v:"next",ic:"next",l:"Next",bg:"#A8C7FA",fg:"#041E49"},
     {n:"Previous Track",t:"media",v:"prev",ic:"prev",l:"Prev",bg:"#A8C7FA",fg:"#041E49"},
     {n:"Voice Assistant (Voice)",t:"media",v:"assistant",ic:"audio",l:"Assistant",bg:"#A8C7FA",fg:"#041E49"},
-    {n:"Assistant / Search (AC)",t:"media",v:"search",ic:"audio",l:"Search",bg:"#A8C7FA",fg:"#041E49"}
+    {n:"Assistant / Search (AC)",t:"media",v:"search",ic:"audio",l:"Search",bg:"#A8C7FA",fg:"#041E49"},
+    {n:"Stop",t:"media",v:"stop",ic:"stop",l:"Stop",bg:"#A8C7FA",fg:"#041E49"},
+    {n:"Channel +",t:"media",v:"chup",ic:"up",l:"CH +",bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Channel -",t:"media",v:"chdown",ic:"down",l:"CH -",bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"TV / Media Power",t:"media",v:"power",ic:"power",l:"Power",bg:"#F2B8B5",fg:"#601410"},
+    {n:"Menu (Remote)",t:"media",v:"menu",ic:"settings",l:"Menu",bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Rewind",t:"media",v:"rw",ic:"prev",l:"Rew",bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Fast Forward",t:"media",v:"ff",ic:"next",l:"FF",bg:"#1E2026",fg:"#E3E6EC"}
   ]},
   {c:"Keyboard & Macros",i:[
     {n:"Hotkey Shortcut",t:"shortcut",v:"CTRL+C",ic:"keyboard",l:"Hotkey",bg:"#A8C7FA",fg:"#041E49"},
     {n:"Text Macro",t:"text",v:"Hello!",ic:"edit",l:"Text",bg:"#1E2026",fg:"#E3E6EC"},
     {n:"DuckyScript Macro",t:"ducky",v:"GUI r\nDELAY 350\nSTRING notepad\nENTER",ic:"keyboard",l:"Ducky",bg:"#1E2026",fg:"#A8C7FA"},
-    {n:"Multi-Action",t:"multi",v:"CTRL+C;DELAY:150;ALT+TAB;CTRL+V",ic:"right",l:"Multi",bg:"#1E2026",fg:"#A8C7FA"}
+    {n:"Up Arrow",t:"shortcut",v:"UP",ic:"up",l:"Up",bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Down Arrow",t:"shortcut",v:"DOWN",ic:"down",l:"Down",bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Left Arrow",t:"shortcut",v:"LEFT",ic:"left",l:"Left",bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Right Arrow",t:"shortcut",v:"RIGHT",ic:"right",l:"Right",bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Enter",t:"shortcut",v:"ENTER",ic:"enter",l:"Enter",bg:"#A8C7FA",fg:"#041E49"},
+    {n:"Back (BLE)",t:"media",v:"back",ic:"left",l:"Back",bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Home (BLE)",t:"media",v:"home",ic:"home",l:"Home",bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Custom BLE Code",t:"ble_code",v:"cc|0x0223",ic:"bluetooth",l:"BLE Code",bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"D-Pad Cross (Nav)",t:"dpad_capsule",v:"cross|1",ic:"up",l:"D-Pad",rs:2,cs:2,bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Joystick Circle (Nav)",t:"dpad_capsule",v:"circle|1",ic:"up",l:"Joystick",rs:2,cs:2,bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Multi-Action (Chain)",t:"multi_cmd",v:"DELAY:300",ic:"right",l:"Multi",bg:"#1E2026",fg:"#A8DAB5"}
   ]},
   {c:"Device, Profiles & Display",i:[
     {n:"Next Device (BLE/None)",t:"ble_next",v:"",ic:"bluetooth",l:"Next Dev",bg:"#1E2026",fg:"#A8C7FA"},
@@ -306,9 +399,11 @@ const LIB=[
     {n:"Next Page",t:"page_next",v:"",ic:"right",l:"Next Pg",bg:"#1E2026",fg:"#A8C7FA"},
     {n:"Previous Page",t:"page_prev",v:"",ic:"left",l:"Prev Pg",bg:"#1E2026",fg:"#A8C7FA"},
     {n:"Jump to Page",t:"page",v:"0",ic:"folder",l:"Page 1",bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Board Brightness Slider",t:"brightness_slider",v:"",ic:"brightness",l:"Bright",rs:2,cs:1,bg:"#1E2026",fg:"#A8C7FA"},
     {n:"Brightness Capsule",t:"brightness_capsule",v:"2way",ic:"brightness",l:"Bright",rs:1,cs:2,bg:"#1E2026",fg:"#A8C7FA"},
     {n:"Brightness +",t:"brightness_up",v:"",ic:"brightness",l:"Bright +",bg:"#1E2026",fg:"#E3E6EC"},
     {n:"Brightness -",t:"brightness_down",v:"",ic:"brightness",l:"Bright -",bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Screen Off",t:"screen_off",v:"",ic:"power",l:"Screen Off",bg:"#1E2026",fg:"#F2B8B5"},
     {n:"Auto-Sleep Toggle",t:"toggle_sleep",v:"",ic:"eye",l:"Sleep",bg:"#1E2026",fg:"#A8C7FA"},
     {n:"Show Web QR",t:"show_qr",v:"",ic:"wifi",l:"Web QR",bg:"#1E2026",fg:"#E3E6EC"},
     {n:"Custom QR Code",t:"custom_qr",v:"https://example.com",ic:"wifi",l:"My QR",bg:"#1E2026",fg:"#A8C7FA"},
@@ -324,6 +419,7 @@ const LIB=[
     {n:"Light Bright +",t:"ha_bright_up",v:"light.desk",ic:"plus",l:"Light +",bg:"#A8C7FA",fg:"#041E49"},
     {n:"Light Bright -",t:"ha_bright_down",v:"light.desk",ic:"minus",l:"Light -",bg:"#A8C7FA",fg:"#041E49"},
     {n:"HA Sensor Readout",t:"ha_sensor",v:"sensor.room_temperature",ic:"eye",l:"Temp",rs:1,cs:2,bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"HA Routine (Script/Scene)",t:"ha_routine",v:"script|script.goodnight",ic:"play",l:"Routine",bg:"#A8C7FA",fg:"#041E49"},
     {n:"HA Generic Service",t:"ha",v:"light.toggle|light.desk",ic:"charge",l:"HA",bg:"#A8C7FA",fg:"#041E49"}
   ]},
   {c:"Widgets, Pictures & Webhooks",i:[
@@ -331,6 +427,9 @@ const LIB=[
     {n:"Raw Value (ThingSpeak)",t:"raw_widget",v:"https://api.thingspeak.com/channels/12397/fields/1/last.txt|",ic:"refresh",l:"Raw",rs:1,cs:2,bg:"#1E2026",fg:"#A8DAB5"},
     {n:"Custom JSON Value",t:"json_widget",v:"https://api.coindesk.com/v1/bpi/currentprice.json|bpi.USD.rate|$",ic:"refresh",l:"JSON",rs:1,cs:2,bg:"#1E2026",fg:"#A8C7FA"},
     {n:"Live Weather",t:"weather",v:"",ic:"refresh",l:"Weather",rs:1,cs:2,bg:"#1E2026",fg:"#E3E6EC"},
+    {n:"Countdown / Pomodoro Timer",t:"timer",v:"25",ic:"refresh",l:"Pomodoro",rs:1,cs:1,bg:"#1E2026",fg:"#A8DAB5"},
+    {n:"Alarm Clock",t:"alarm",v:"",ic:"bell",l:"Alarms",rs:1,cs:1,bg:"#1E2026",fg:"#A8C7FA"},
+    {n:"Stopwatch",t:"stopwatch",v:"",ic:"loop",l:"Stopwatch",rs:1,cs:1,bg:"#1E2026",fg:"#A8C7FA"},
     {n:"Live Clock",t:"clock",v:"",ic:"none",l:"Clock",rs:1,cs:1,bg:"#1E2026",fg:"#A8C7FA"},
     {n:"HTTP Webhook",t:"webhook",v:"http://192.168.1.10/hook",ic:"upload",l:"Webhook",bg:"#1E2026",fg:"#E3E6EC"}
   ]}
@@ -362,7 +461,7 @@ async function init(){
     }
     updStat(st);
     cfg=await getJson('/api/config');
-    if(!Array.isArray(cfg.bleProfiles))cfg.bleProfiles=[-1,-1,-1,-1];
+    normCfg(cfg);
     g('studioView').style.display='block';
     cProf=Math.min(st.activeProfile??cfg.activeProfile??0,cfg.profiles.length-1);
     cPage=Math.min(st.activePage??cfg.activePage??0,Math.max(0,cfg.profiles[cProf].pages.length-1));
@@ -383,7 +482,7 @@ async function refreshFromBoard(){
   g('refBtn').textContent='Syncing...';
   try{
     stInfo=await getJson('/api/status');cfg=await getJson('/api/config');
-    if(!Array.isArray(cfg.bleProfiles))cfg.bleProfiles=[-1,-1,-1,-1];
+    normCfg(cfg);
     updStat(stInfo);
     cProf=Math.min(stInfo.activeProfile??cfg.activeProfile??0,cfg.profiles.length-1);
     cPage=Math.min(stInfo.activePage??cfg.activePage??0,Math.max(0,cfg.profiles[cProf].pages.length-1));
@@ -432,7 +531,22 @@ async function handleImgPick(inp,isBg){
 function clearBgImg(){pg().bgImg='';rGrid();toast('Background cleared');}
 
 function rAll(){rProfs();rPgs();rGrid();if(!mob())rInsp('dInsp');}
-function rProfs(){g('profSel').innerHTML=cfg.profiles.map((p,i)=>`<option value="${i}" ${i===cProf?'selected':''}>${esc(p.name||'Profile '+(i+1))}</option>`).join('');}
+function uProfSet(){uT('value',`${g('prMod')?.value||'any'}|${g('prTgt')?.value||'0'}`);}
+function uBleCode(re){const k=g('bcKind')?.value||'cc',m=g('bcMod')?.value||'0x00',h=g('bcHex')?.value.trim()||'0x00';uT('value',k==='kb'?`kb|${m}|${h}`:`cc|${h}`,re);}
+function setProfOrient(o){
+  if(o==='sleep_land'||o==='sleep_port'){
+    const existing=cfg.profiles.findIndex((p,i)=>i!==cProf&&p.category==='sleep');
+    if(existing>=0){toast('Only 1 Sleep profile allowed! Switch the other one first.');rProfs();return;}
+    cfg.profiles[cProf].category='sleep';
+    cfg.profiles[cProf].orient='landscape';
+  }else{
+    cfg.profiles[cProf].category='';
+    cfg.profiles[cProf].orient=(o==='portrait'?'portrait':'landscape');
+  }
+  rAll();
+}
+function profTag(p){return p.category==='sleep'?(p.orient==='portrait'?'Sleep-P':'Sleep-L'):(p.orient==='portrait'?'Port':'Land');}
+function rProfs(){g('profSel').innerHTML=cfg.profiles.map((p,i)=>`<option value="${i}" ${i===cProf?'selected':''}>${esc(p.name||'Profile '+(i+1))} (${p.category==='sleep'?'Sleep':(p.orient==='portrait'?'Port':'Land')})${p.hidden?' [Hidden]':''}</option>`).join('');const cp=cfg.profiles[cProf];if(g('profOrient'))g('profOrient').value=(cp.category==='sleep'?'sleep_land':(cp.orient==='portrait'?'portrait':'landscape'));if(g('hideProfBtn'))g('hideProfBtn').textContent=cp.hidden?'Show':'Hide';}
 function rPgs(){
   const ps=cfg.profiles[cProf].pages;
   g('ps').innerHTML=ps.map((p,i)=>`<button class="pp ${i===cPage?'act':''}" onclick="cPage=${i};selIdx=-1;rAll()">${esc(p.name||'Page '+(i+1))}</button>`).join('')+`<button class="pp" onclick="addPg()">+ Page</button>`;
@@ -441,6 +555,7 @@ function rPgs(){
 
 function rGrid(){
   const p=pg(),rows=+p.rows||3,cols=+p.cols||4;
+  g('df').classList.toggle('port',cfg.profiles[cProf].orient==='portrait');
   g('df').style.backgroundColor=p.bg||'#000';
   g('df').style.backgroundImage=(p.bgImg&&imgPreviews[p.bgImg])?`url(${imgPreviews[p.bgImg]})`:'none';
   const gr=g('dg');gr.style.gridTemplateRows=`repeat(${rows},1fr)`;gr.style.gridTemplateColumns=`repeat(${cols},1fr)`;gr.innerHTML='';
@@ -465,9 +580,22 @@ function rGrid(){
       const v=t.rs>=t.cs,is3=(t.type==='vol_capsule'&&t.value==='3way')||(t.type==='ha_bright_capsule'&&String(t.value||'').endsWith('3way'));
       const m=t.type==='ha_bright_capsule'?'⏻':'🔇',sg=is3?(v?['+',m,'-']:['-',m,'+']):(v?['+','-']:['-','+']);
       d.innerHTML=`<div class="cp ${v?'v':'h'}">${sg.map(x=>`<div class="cs">${x}</div>`).join('')}</div>`;
-    }else if(t.type==='ha_bright_slider'){
+    }else if(t.type==='ha_bright_slider'||t.type==='brightness_slider'){
       const v=t.rs>t.cs;
       d.innerHTML=`<div style="display:flex;flex-direction:${v?'column':'row'};align-items:center;justify-content:center;gap:5px;width:100%;height:100%"><div style="background:rgba(255,255,255,.16);border-radius:99px;${v?'width:9px;height:58%':'height:9px;width:60%'};overflow:hidden;display:flex;align-items:flex-end"><div style="background:currentColor;${v?'width:100%;height:65%':'height:100%;width:65%'};border-radius:99px"></div></div><div class="tlb">${esc(t.label||'Slider')}</div></div>`;
+    }else if(t.type==='dpad_capsule'){
+      const p=String(t.value||'cross|1').split('|'),isC=p[0]==='circle',ctr=p[1]!=='0';
+      if(isC){
+        d.innerHTML=`<div style="position:relative;width:78%;aspect-ratio:1;max-height:86%;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07)"><span style="position:absolute;top:3px;font-size:11px">▲</span><span style="position:absolute;bottom:3px;font-size:11px">▼</span><span style="position:absolute;left:5px;font-size:11px">◀</span><span style="position:absolute;right:5px;font-size:11px">▶</span>${ctr?`<div style="width:38%;height:38%;border-radius:50%;background:currentColor;color:${esc(t.bg||'#1E2026')};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700">OK</div>`:''}</div>`;
+      }else{
+        d.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px;width:90%;height:90%"><div style="grid-column:2;grid-row:1;background:rgba(255,255,255,.12);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px">▲</div><div style="grid-column:1;grid-row:2;background:rgba(255,255,255,.12);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px">◀</div>${ctr?`<div style="grid-column:2;grid-row:2;background:currentColor;color:${esc(t.bg||'#1E2026')};border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700">OK</div>`:''}<div style="grid-column:3;grid-row:2;background:rgba(255,255,255,.12);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px">▶</div><div style="grid-column:2;grid-row:3;background:rgba(255,255,255,.12);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px">▼</div></div>`;
+      }
+    }else if(t.type==='alarm'){
+      const en=(cfg.alarms||[]).filter(a=>a.en);
+      const nx=en.length?(String(en[0].h).padStart(2,'0')+':'+String(en[0].m).padStart(2,'0')):'No Alarms';
+      d.innerHTML=`<div class="ti">🔔</div><div class="tlb">${esc(t.label||'Alarms')}</div><div style="font-size:10px;color:var(--ac);font-weight:700">${nx}</div>`;
+    }else if(t.type==='stopwatch'){
+      d.innerHTML=`<div class="ti">⏱</div><div class="tlb">${esc(t.label||'Stopwatch')}</div><div style="font-size:10px;color:var(--ac);font-weight:700">Start</div>`;
     }else if(t.img){
       d.innerHTML=t.label?`<div class="tlb pic">${esc(t.label)}</div>`:(imgPreviews[t.img]?'':`<div class="ti">🖼</div>`);
     }else{
@@ -520,10 +648,27 @@ function placeAct(a,r,c){
 }
 
 function valHtml(t){
-  if(t.type==='media')return `<label>Media</label><select onchange="uT('value',this.value)">`+[['playpause','Play/Pause'],['next','Next'],['prev','Prev'],['stop','Stop'],['volup','Vol +'],['voldown','Vol -'],['mute','Mute'],['assistant','Voice Assistant (0xCF)'],['search','Assistant / Search (0x221)']].map(([v,l])=>`<option value="${v}" ${t.value===v?'selected':''}>${l}</option>`).join('')+`</select>`;
+  if(t.type==='media')return `<label>Media</label><select onchange="uT('value',this.value)">`+[['playpause','Play/Pause'],['next','Next'],['prev','Prev'],['stop','Stop'],['volup','Vol +'],['voldown','Vol -'],['mute','Mute'],['assistant','Voice Assistant (0xCF)'],['search','Assistant / Search (0x221)'],['back','Back (0x224)'],['home','Home (0x223)'],['chup','Channel +'],['chdown','Channel -'],['power','Power (BLE)'],['menu','Menu (BLE)'],['rw','Rewind'],['ff','Fast Forward']].map(([v,l])=>`<option value="${v}" ${t.value===v?'selected':''}>${l}</option>`).join('')+`</select>`;
   if(t.type==='vol_capsule')return `<label>Mode</label><select onchange="uT('value',this.value)"><option value="3way" ${t.value==='3way'?'selected':''}>3-Way (+/M/-)</option><option value="2way" ${t.value==='2way'?'selected':''}>2-Way (+/-)</option></select>`;
-  if(t.type==='ble_set')return `<label>Target Device</label><select onchange="uT('value',this.value)"><option value="0" ${t.value==='0'?'selected':''}>CheapDeck 1</option><option value="1" ${t.value==='1'?'selected':''}>CheapDeck 2</option><option value="2" ${t.value==='2'?'selected':''}>CheapDeck 3</option><option value="3" ${t.value==='3'?'selected':''}>None (Wi-Fi Only)</option></select>`;
-  if(t.type==='profile')return `<label>Target Profile</label><select onchange="uT('value',this.value)">${cfg.profiles.map((p,i)=>`<option value="${i}" ${String(t.value)===String(i)?'selected':''}>${esc(p.name||'Profile '+(i+1))}</option>`).join('')}</select>`;
+  if(t.type==='ble_set'){
+    ensureV6Cfg();
+    const opts=Array.from({length:cfg.bleCount},(_,idx)=>`<option value="${idx}" ${String(t.value)===String(idx)?'selected':''}>${esc(cfg.bleNames[idx]||('CheapDeck '+(idx+1)))}</option>`).join('');
+    const isNone=(t.value==='none'||t.value==='99'||+t.value>=cfg.bleCount);
+    return `<label>Target Device</label><select onchange="uT('value',this.value)">${opts}<option value="99" ${isNone?'selected':''}>None (Wi-Fi Only)</option></select>`;
+  }
+  if(t.type==='profile'){
+    const parts=String(t.value||'any|0').split('|');
+    const mode=(parts.length>1)?parts[0]:'any';
+    const pidx=(parts.length>1)?parts[1]:parts[0];
+    return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px"><div><label>Target Profile</label><select id="prTgt" onchange="uProfSet()">${cfg.profiles.map((p,i)=>`<option value="${i}" ${String(pidx)===String(i)?'selected':''}>${esc(p.name||'Profile '+(i+1))} (${(p.orient==='portrait')?'Port':'Land'})</option>`).join('')}</select></div><div><label>Category Switch</label><select id="prMod" onchange="uProfSet()"><option value="any" ${mode!=='same'?'selected':''}>Change Category &amp; Profile</option><option value="same" ${mode==='same'?'selected':''}>Same Category Only</option></select></div></div>`;
+  }
+  if(t.type==='ble_code'){
+    const p=String(t.value||'cc|0x0223').split('|');
+    const kind=p[0]==='kb'?'kb':'cc';
+    const mod=kind==='kb'?(p[1]||'0x00'):'0x00';
+    const code=kind==='kb'?(p[2]||'0x28'):(p[1]||'0x0223');
+    return `<div style="display:grid;grid-template-columns:1fr ${kind==='kb'?'80px ':''}1fr;gap:5px"><div><label>HID Report</label><select id="bcKind" onchange="uBleCode(1)"><option value="cc" ${kind==='cc'?'selected':''}>Consumer (Hex)</option><option value="kb" ${kind==='kb'?'selected':''}>Keyboard (Hex)</option></select></div>${kind==='kb'?`<div><label>Mod</label><select id="bcMod" onchange="uBleCode(0)"><option value="0x00" ${mod==='0x00'?'selected':''}>None</option><option value="0x01" ${mod==='0x01'?'selected':''}>Ctrl</option><option value="0x02" ${mod==='0x02'?'selected':''}>Shift</option><option value="0x04" ${mod==='0x04'?'selected':''}>Alt</option><option value="0x08" ${mod==='0x08'?'selected':''}>GUI</option></select></div>`:''}<div><label>Hex Code</label><input type="text" id="bcHex" value="${esc(code)}" placeholder="0x0223" oninput="uBleCode(0)"></div></div>`;
+  }
   if(t.type==='ducky')return `<label>DuckyScript (GUI, DELAY, STRING, ENTER, REPEAT...)</label><textarea oninput="uT('value',this.value)">${esc(t.value||'')}</textarea>`;
   if(t.type==='ha_light_onoff'){
     const p=String(t.value||'light.desk|toggle').split('|');
@@ -574,6 +719,32 @@ function valHtml(t){
       <span id="rwTestRes" style="font-size:11px;color:var(--mu)"></span>
     </div>`;
   }
+  if(t.type==='dpad_capsule'){
+    const p=String(t.value||'cross|1').split('|');
+    const st=(p[0]==='circle')?'circle':'cross';
+    const ctr=(p[1]!=='0')?'1':'0';
+    return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+      <div><label>D-Pad Style</label><select id="dpSt" onchange="uT('value',g('dpSt').value+'|'+g('dpCt').value)"><option value="cross" ${st==='cross'?'selected':''}>Cross (+)</option><option value="circle" ${st==='circle'?'selected':''}>Circle Joystick</option></select></div>
+      <div><label>Center Button</label><select id="dpCt" onchange="uT('value',g('dpSt').value+'|'+g('dpCt').value)"><option value="1" ${ctr==='1'?'selected':''}>With Center Enter</option><option value="0" ${ctr==='0'?'selected':''}>Arrows Only</option></select></div>
+    </div>`;
+  }
+  if(t.type==='ha_routine'){
+    const p=String(t.value||'script|script.goodnight').split('|');
+    const k=(p[0]==='scene'||p[0]==='automation')?p[0]:'script';
+    return `<div style="display:grid;grid-template-columns:105px 1fr;gap:5px">
+      <div><label>Type</label><select id="hrK" onchange="uT('value',g('hrK').value+'|'+g('hrE').value)"><option value="script" ${k==='script'?'selected':''}>Script</option><option value="scene" ${k==='scene'?'selected':''}>Scene</option><option value="automation" ${k==='automation'?'selected':''}>Automation</option></select></div>
+      <div><label>Entity ID</label><input type="text" id="hrE" value="${esc(p[1]||'')}" placeholder="script.goodnight" oninput="uT('value',g('hrK').value+'|'+g('hrE').value)"></div>
+    </div>`;
+  }
+  if(t.type==='multi_cmd'){
+    return `<label>Action Steps (1 per line: paste ACT:... or DELAY:500)</label>
+    <textarea id="mcTa" placeholder="ACT:ha_light_onoff:light.desk|off&#10;DELAY:500&#10;ACT:media:playpause" oninput="uT('value',this.value)">${esc(t.value||'')}</textarea>
+    <div style="display:flex;gap:6px;margin-top:4px;align-items:center">
+      <button class="btn bs sm" onclick="addMultiDelay(500)">+ Delay 500ms</button>
+      <span style="font-size:11px;color:var(--mu)">Use Copy Cmd on any button to paste here</span>
+    </div>`;
+  }
+  if(t.type==='timer')return `<label>Default Minutes (Preset)</label><input type="number" min="1" max="180" value="${esc(t.value||'5')}" oninput="uT('value',String(Math.max(1,Math.min(180,+this.value||5))))">`;
   const mp={shortcut:'Shortcut (CTRL+C)',text:'Text Macro',multi:'Sequence (; sep)',ha:'service|entity_id',ha_color_picker:'Light Entity',ha_bright_slider:'Light Entity',ha_bright_up:'Light Entity',ha_bright_down:'Light Entity',ha_sensor:'Sensor Entity',custom_qr:'QR URL / Text',webhook:'Webhook URL',page:'Page Index (0+)'};
   if(mp[t.type])return `<label>${mp[t.type]}</label><input type="text" value="${esc(t.value||'')}" oninput="uT('value',this.value)">`;
   return `<label>Params</label><input type="text" value="None" disabled>`;
@@ -690,13 +861,13 @@ function rInsp(cid){
   const el=g(cid),p=pg();
   if(selIdx<0||selIdx>=p.tiles.length){el.innerHTML='<div class="ie">Select a key to edit, or tap + on an empty slot to add an action.</div>';return;}
   const t=p.tiles[selIdx];
-  const tp=[['shortcut','Hotkey'],['ducky','DuckyScript'],['media','Media/Vol'],['vol_capsule','Vol Capsule'],['ble_next','Next Device'],['ble_prev','Prev Device'],['ble_set','Set Device'],['profile_next','Next Profile'],['profile_prev','Prev Profile'],['profile','Set Profile'],['page_next','Next Page'],['page_prev','Prev Page'],['page','Jump Page'],['brightness_capsule','Bright Capsule'],['brightness_up','Bright +'],['brightness_down','Bright -'],['toggle_sleep','Auto-Sleep'],['ha_light_onoff','HA Light On/Off'],['ha_color_circles','HA Color Circles'],['ha_light_color','HA Light Color'],['ha_color_picker','HA Color Wheel'],['ha_bright_capsule','HA Dim Capsule'],['ha_bright_slider','HA Dim Slider'],['ha_bright_up','HA Light +'],['ha_bright_down','HA Light -'],['ha_sensor','HA Sensor'],['ha','HA Service'],['picture_frame','Picture Frame'],['json_widget','JSON Value'],['raw_widget','Raw Value (ThingSpeak)'],['text','Text Macro'],['multi','Multi-Action'],['weather','Weather'],['clock','Clock'],['webhook','Webhook'],['show_qr','Web QR'],['custom_qr','Custom QR'],['open_qs','Quick Settings']];
+  const tp=[['shortcut','Hotkey'],['ducky','DuckyScript'],['ble_code','Custom BLE Code'],['dpad_capsule','D-Pad / Joystick'],['multi_cmd','Multi-Action'],['media','Media/Vol'],['vol_capsule','Vol Capsule'],['ble_next','Next Device'],['ble_prev','Prev Device'],['ble_set','Set Device'],['profile_next','Next Profile'],['profile_prev','Prev Profile'],['profile','Set Profile'],['page_next','Next Page'],['page_prev','Prev Page'],['page','Jump Page'],['brightness_slider','Board Bright Slider'],['brightness_capsule','Bright Capsule'],['brightness_up','Bright +'],['brightness_down','Bright -'],['screen_off','Screen Off'],['toggle_sleep','Auto-Sleep'],['ha_light_onoff','HA Light On/Off'],['ha_color_circles','HA Color Circles'],['ha_light_color','HA Light Color'],['ha_color_picker','HA Color Wheel'],['ha_bright_capsule','HA Dim Capsule'],['ha_bright_slider','HA Dim Slider'],['ha_bright_up','HA Light +'],['ha_bright_down','HA Light -'],['ha_sensor','HA Sensor'],['ha_routine','HA Routine'],['ha','HA Service'],['picture_frame','Picture Frame'],['json_widget','JSON Value'],['raw_widget','Raw Value (ThingSpeak)'],['text','Text Macro'],['weather','Weather'],['timer','Countdown Timer'],['alarm','Alarm Clock'],['stopwatch','Stopwatch'],['clock','Clock'],['webhook','Webhook'],['show_qr','Web QR'],['custom_qr','Custom QR'],['open_qs','Quick Settings']];
   el.innerHTML=`<div class="fg">
     <div><label>Label</label><input type="text" value="${esc(t.label||'')}" oninput="uT('label',this.value)"></div>
     <div><label>Type</label><select onchange="uT('type',this.value,1)">${(t.type&&!tp.some(([v])=>v===t.type)?[[t.type,t.type],...tp]:tp).map(([v,l])=>`<option value="${esc(v)}" ${t.type===v?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
     <div class="s2">${valHtml(t)}</div>
-    <div><label>Row Span</label><select onchange="uT('rs',+this.value)">${[1,2,3,4].map(n=>`<option ${(+t.rs||1)===n?'selected':''}>${n}</option>`).join('')}</select></div>
-    <div><label>Col Span</label><select onchange="uT('cs',+this.value)">${[1,2,3,4,5].map(n=>`<option ${(+t.cs||1)===n?'selected':''}>${n}</option>`).join('')}</select></div>
+    <div><label>Row Span</label><select onchange="uT('rs',+this.value)">${[1,2,3,4,5,6].map(n=>`<option ${(+t.rs||1)===n?'selected':''}>${n}</option>`).join('')}</select></div>
+    <div><label>Col Span</label><select onchange="uT('cs',+this.value)">${[1,2,3,4,5,6].map(n=>`<option ${(+t.cs||1)===n?'selected':''}>${n}</option>`).join('')}</select></div>
     <div><label>Fill</label><input type="color" value="${t.bg||'#A8C7FA'}" oninput="uT('bg',this.value)"></div>
     <div><label>Text/Icon</label><input type="color" value="${t.fg||'#041E49'}" oninput="uT('fg',this.value)"></div>
     <div><label>Border</label><input type="color" value="${t.border||'#2D313A'}" oninput="uT('border',this.value)"></div>
@@ -710,7 +881,7 @@ function rInsp(cid){
     <div class="s4"><label>Icon</label><div class="ig">${Object.keys(I).map(k=>`<div class="io ${(t.icon||'none')===k?'act':''}" onclick="uT('icon','${k}',1)">${k==='none'?'<span style="font-size:10px">Off</span>':I[k]}</div>`).join('')}</div></div>
     <div class="s4" style="display:flex;justify-content:space-between;gap:6px">
       <div style="display:flex;gap:5px"><button class="btn bs sm" onclick="nudge(0,-1)">L</button><button class="btn bs sm" onclick="nudge(0,1)">R</button><button class="btn bs sm" onclick="nudge(-1,0)">U</button><button class="btn bs sm" onclick="nudge(1,0)">D</button></div>
-      <button class="btn bd sm" onclick="pg().tiles.splice(selIdx,1);selIdx=-1;cm('inspM');rAll()">Delete Key</button>
+      <div style="display:flex;gap:5px"><button class="btn bs sm" onclick="copyTileCmd()" title="Copy command string for Multi-Action">Copy Cmd</button><button class="btn bs sm" onclick="dupTile()">Duplicate</button><button class="btn bd sm" onclick="pg().tiles.splice(selIdx,1);selIdx=-1;cm('inspM');rAll()">Delete Key</button></div>
     </div>
   </div>`;
 }
@@ -731,30 +902,207 @@ function nudge(dr,dc){
 }
 function uHaL(e,c,m){const t=pg().tiles[selIdx];if(!t)return;const p=String(t.value||'light.desk|#FFD8A8|on').split('|');t.value=`${e!==null?e:p[0]}|${c!==null?c:p[1]}|${m!==null?m:p[2]}`;}
 function selProf(i){cProf=+i;cPage=0;selIdx=-1;cfg.activeProfile=cProf;rAll();}
-function addProf(){cfg.profiles.push({name:'Profile '+(cfg.profiles.length+1),pages:[{name:'Home',rows:3,cols:4,bg:'#000000',bgImg:'',tiles:[]}]});cProf=cfg.profiles.length-1;cPage=0;selIdx=-1;rAll();}
-function delProf(){if(cfg.profiles.length<2)return toast('Keep at least 1 profile');cfg.profiles.splice(cProf,1);cProf=0;cPage=0;selIdx=-1;rAll();}
+function addProf(){const o=cfg.profiles[cProf]?.orient||'landscape';cfg.profiles.push({name:'Profile '+(cfg.profiles.length+1),orient:o,pages:[{name:'Home',rows:o==='portrait'?4:3,cols:o==='portrait'?3:4,bg:'#000000',bgImg:'',tiles:[]}]});cProf=cfg.profiles.length-1;cPage=0;selIdx=-1;rAll();}
+let _confCb=null;
+function askConf(t,m,cb){g('confT').textContent=t;g('confMsg').textContent=m;_confCb=cb;g('confOk').onclick=()=>{cm('confM');if(_confCb)_confCb();};om('confM');}
+function delProf(){
+  if(cfg.profiles.length<2)return toast('Keep at least 1 profile');
+  const nm=cfg.profiles[cProf].name||('Profile '+(cProf+1));
+  askConf('Delete Profile?',`Are you sure you want to delete "${nm}" and all its pages?`,()=>{
+    cfg.profiles.splice(cProf,1);cProf=0;cPage=0;selIdx=-1;cm('setM');rAll();toast('Profile deleted! Tap Apply.');
+  });
+}
+
+
+
+function ensureV6Cfg(){
+  ensureV5Cfg();
+  const rawCnt=Number(cfg.bleCount);
+  cfg.bleCount=Math.max(0,Math.min(6,Number.isFinite(rawCnt)?rawCnt:3));
+  if(!Array.isArray(cfg.bleNames))cfg.bleNames=[];
+  while(cfg.bleNames.length<cfg.bleCount)cfg.bleNames.push('CheapDeck '+(cfg.bleNames.length+1));
+  if(cfg.bleNames.length>cfg.bleCount)cfg.bleNames.length=cfg.bleCount;
+  if(!Array.isArray(cfg.bleProfiles))cfg.bleProfiles=[];
+  while(cfg.bleProfiles.length<cfg.bleCount+1)cfg.bleProfiles.push(-1);
+  if(cfg.bleProfiles.length>cfg.bleCount+1)cfg.bleProfiles.length=cfg.bleCount+1;
+  if(cfg.autoBright===undefined)cfg.autoBright=false;
+  if(cfg.autoBrightMin===undefined)cfg.autoBrightMin=15;
+  if(cfg.autoBrightMax===undefined)cfg.autoBrightMax=100;
+  if(cfg.autoBrightInvert===undefined)cfg.autoBrightInvert=false;
+  if(cfg.hideCatLand===undefined)cfg.hideCatLand=false;
+  if(cfg.hideCatPort===undefined)cfg.hideCatPort=false;
+  if(cfg.hideCatSleep===undefined)cfg.hideCatSleep=false;
+  if(!Array.isArray(cfg.alarms))cfg.alarms=[];
+}
+function renderBleSettings(){
+  ensureV6Cfg();
+  if(g('bleCntLbl'))g('bleCntLbl').textContent=cfg.bleCount;
+  if(g('bleNamesList')){
+    if(cfg.bleCount===0){
+      g('bleNamesList').innerHTML='<div class="s4" style="font-size:12px;color:var(--mu)">No BLE devices (Wi-Fi Only mode). Tap + Add BLE to add one.</div>';
+    }else{
+      g('bleNamesList').innerHTML=Array.from({length:cfg.bleCount},(_,i)=>
+        `<div class="s2"><label>BLE Slot ${i+1}</label><div style="display:flex;gap:4px"><input type="text" maxlength="20" value="${esc(cfg.bleNames[i]||('CheapDeck '+(i+1)))}" oninput="cfg.bleNames[${i}]=this.value;renderDevMaps()"><button type="button" class="btn bd sm" style="padding:6px 9px" title="Remove slot ${i+1}" onclick="delBleSlot(${i})">✕</button></div></div>`
+      ).join('');
+    }
+  }
+  renderDevMaps();
+}
+function renderDevMaps(){
+  ensureV6Cfg();
+  if(g('sStartDev')){
+    const cur=String(cfg.startupDevice??-1);
+    let h='<option value="-1">Last Used</option>';
+    for(let i=0;i<cfg.bleCount;i++)h+=`<option value="${i}" ${cur===String(i)?'selected':''}>${esc(cfg.bleNames[i]||('CheapDeck '+(i+1)))}</option>`;
+    h+=`<option value="99" ${cur==='99'||+cur>=cfg.bleCount?'selected':''}>None (Wi-Fi Only)</option>`;
+    g('sStartDev').innerHTML=h;
+  }
+  if(g('devProfMap')){
+    const devs=Array.from({length:cfg.bleCount},(_,i)=>cfg.bleNames[i]||('BLE '+(i+1)));
+    devs.push('None');
+    g('devProfMap').innerHTML=devs.map((nm,idx)=>`<div><label>${esc(nm)}</label><select onchange="cfg.bleProfiles[${idx}]=+this.value"><option value="-1">No switch</option>${cfg.profiles.map((pr,pi)=>`<option value="${pi}" ${cfg.bleProfiles[idx]===pi?'selected':''}>${esc(pr.name)}</option>`).join('')}</select></div>`).join('');
+  }
+}
+function addBleDev(){
+  ensureV6Cfg();
+  if(cfg.bleCount>=6)return toast('Max 6 BLE devices');
+  cfg.bleCount++;
+  cfg.bleNames.push('CheapDeck '+cfg.bleCount);
+  cfg.bleProfiles.splice(cfg.bleCount-1,0,-1);
+  renderBleSettings();
+}
+function remBleDev(){
+  ensureV6Cfg();
+  if(cfg.bleCount<=0)return toast('No BLE devices to remove');
+  delBleSlot(cfg.bleCount-1);
+}
+function delBleSlot(idx){
+  ensureV6Cfg();
+  if(idx<0||idx>=cfg.bleCount)return;
+  cfg.bleNames.splice(idx,1);
+  cfg.bleProfiles.splice(idx,1);
+  cfg.bleCount--;
+  if(cfg.startupDevice===idx)cfg.startupDevice=-1;
+  else if(cfg.startupDevice>idx&&cfg.startupDevice<99)cfg.startupDevice--;
+  renderBleSettings();
+  toast('BLE device removed! Tap Save.');
+}
+function openRenProf(){
+  const pr=cfg.profiles[cProf];if(!pr)return;
+  g('renProfInp').value=pr.name||('Profile '+(cProf+1));
+  om('renProfM');
+  setTimeout(()=>{const inp=g('renProfInp');if(inp){inp.focus();inp.select();}},50);
+}
+function saveRenProf(){
+  const pr=cfg.profiles[cProf];if(!pr)return;
+  const nm=(g('renProfInp').value||'').trim();
+  if(!nm)return toast('Enter a profile name');
+  pr.name=nm;
+  cm('renProfM');
+  rProfs();rPgs();
+  toast('Profile renamed! Tap Apply.');
+}
+function togHideProf(){
+  const pr=cfg.profiles[cProf];if(!pr)return;
+  pr.hidden=!pr.hidden;
+  rProfs();
+  toast(pr.hidden?'Profile hidden on CYD':'Profile visible on CYD');
+}
+
+function ensureV5Cfg(){
+  if(!Array.isArray(cfg.bleNames))cfg.bleNames=['CheapDeck 1','CheapDeck 2','CheapDeck 3'];
+  if(cfg.sleepBrightness===undefined)cfg.sleepBrightness=15;
+  if(cfg.sleepClockSec===undefined)cfg.sleepClockSec=15;
+  if(cfg.sleepOffSec===undefined)cfg.sleepOffSec=30;
+  if(!cfg.sleepClockColor)cfg.sleepClockColor='#666666';
+}
+function addMultiDelay(ms){
+  const ta=g('mcTa');if(!ta)return;
+  const cur=ta.value.trim();
+  ta.value=(cur?cur+'\n':'')+'DELAY:'+ms;
+  uT('value',ta.value);
+}
+function copyTileCmd(){
+  const t=pg().tiles[selIdx];if(!t)return;
+  const safeVal=String(t.value||'').replace(/\r?\n/g,'\\n');
+  const cmd=`ACT:${t.type}:${safeVal}`;
+  const done=()=>toast('Copied! Paste into Multi-Action');
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(cmd).then(done).catch(()=>fallbackCopy(cmd,done));
+  }else fallbackCopy(cmd,done);
+}
+function fallbackCopy(txt,cb){
+  const ta=document.createElement('textarea');
+  ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');cb();}catch{toast('Copy failed');}
+  document.body.removeChild(ta);
+}
+
+function dupTile(){
+  const p=pg(),t=p.tiles[selIdx];if(!t)return;
+  const rows=+p.rows||3,cols=+p.cols||4;
+  const occ=Array.from({length:rows},()=>Array(cols).fill(false));
+  p.tiles.forEach(x=>{for(let r=x.r;r<Math.min(rows,x.r+(+x.rs||1));r++)for(let c=x.c;c<Math.min(cols,x.c+(+x.cs||1));c++)occ[r][c]=true;});
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    if(!occ[r][c]){
+      const cp=JSON.parse(JSON.stringify(t));
+      cp.r=r;cp.c=c;cp.rs=Math.min(+cp.rs||1,rows-r);cp.cs=Math.min(+cp.cs||1,cols-c);
+      p.tiles.push(cp);selIdx=p.tiles.length-1;rAll();toast('Button duplicated!');return;
+    }
+  }
+  toast('No free slot on this page!');
+}
+function dupPg(){
+  const ps=cfg.profiles[cProf].pages;
+  const cp=JSON.parse(JSON.stringify(pg()));
+  cp.name=(cp.name||'Page')+' Copy';
+  ps.push(cp);cPage=ps.length-1;selIdx=-1;cm('pgM');rAll();toast('Page duplicated!');
+}
+
 function addPg(){const ps=cfg.profiles[cProf].pages;ps.push({name:'Page '+(ps.length+1),rows:3,cols:4,bg:'#000000',bgImg:'',tiles:[]});cPage=ps.length-1;selIdx=-1;rAll();}
 function openPgM(){const p=pg();g('pgN').value=p.name||'';g('pgB').value=p.bg||'#000000';g('pgR').value=p.rows||3;g('pgC').value=p.cols||4;om('pgM');}
 function uPg(k,v){pg()[k]=v;rPgs();rGrid();}
-function delPg(){const ps=cfg.profiles[cProf].pages;if(ps.length<2)return toast('Keep at least 1 page');ps.splice(cPage,1);cPage=0;selIdx=-1;cm('pgM');rAll();}
+function delPg(){
+  const ps=cfg.profiles[cProf].pages;
+  if(ps.length<2)return toast('Keep at least 1 page');
+  const nm=ps[cPage].name||('Page '+(cPage+1));
+  askConf('Delete Page?',`Are you sure you want to delete page "${nm}"?`,()=>{
+    ps.splice(cPage,1);cPage=0;selIdx=-1;cm('pgM');rAll();toast('Page deleted! Tap Apply.');
+  });
+}
 function syncCol(all){
   const bg=g('syBg').value,fg=g('syFg').value,bd=g('syBd').value,pb=g('syPg').value;
   const fn=p=>{p.bg=pb;(p.tiles||[]).forEach(t=>{t.bg=bg;t.fg=fg;t.border=bd;});};
   if(all)cfg.profiles.forEach(pr=>pr.pages.forEach(fn));else fn(pg());
   rAll();toast('Color scheme synced!');
 }
+function normProf(p){if(!p)return p;p.orient=(p.orient==='portrait'?'portrait':'landscape');p.category=(p.category==='sleep'?'sleep':'');if(p.category==='sleep')p.orient='landscape';p.hidden=!!p.hidden;return p;}
+function normCfg(c){if(!c)return c;if(!Array.isArray(c.bleProfiles))c.bleProfiles=[-1,-1,-1,-1];c.startupDevice=(c.startupDevice??-1);c.startupProfile=(c.startupProfile??-1);c.portraitFlip=!!c.portraitFlip;if(!Array.isArray(c.bleNames))c.bleNames=['CheapDeck 1','CheapDeck 2','CheapDeck 3'];c.sleepBrightness=(c.sleepBrightness??15);c.sleepClockSec=(c.sleepClockSec??15);c.sleepOffSec=(c.sleepOffSec??30);c.sleepClockColor=(c.sleepClockColor||'#666666');c.bleCount=Math.max(0,Math.min(6,Number.isFinite(Number(c.bleCount))?Number(c.bleCount):3));c.autoBright=!!c.autoBright;c.autoBrightMin=(c.autoBrightMin??15);c.autoBrightMax=(c.autoBrightMax??100);c.autoBrightInvert=!!c.autoBrightInvert;c.hideCatLand=!!c.hideCatLand;c.hideCatPort=!!c.hideCatPort;c.hideCatSleep=!!c.hideCatSleep;if(!Array.isArray(c.alarms))c.alarms=[];(c.profiles||[]).forEach(normProf);return c;}
+function expAll(){normCfg(cfg);dl(cfg,'cheapdeck_backup.json');}
 function dl(o,n){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));a.download=n;a.click();}
-function expProf(){dl({cheapdeckProfile:true,profile:cfg.profiles[cProf]},'cheapdeck_profile.json');}
-function impP(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result),p=d.profile||d;if(!Array.isArray(p.pages))throw 0;cfg.profiles.push(p);cProf=cfg.profiles.length-1;cPage=0;selIdx=-1;rAll();toast('Profile imported! Tap Apply.');}catch{toast('Invalid JSON');}};r.readAsText(f);inp.value='';}
-function impA(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.profiles))throw 0;cfg=d;cProf=0;cPage=0;selIdx=-1;cm('setM');rAll();toast('Settings imported! Tap Apply.');}catch{toast('Invalid backup');}};r.readAsText(f);inp.value='';}
+function expProf(){normProf(cfg.profiles[cProf]);dl({cheapdeckProfile:true,profile:cfg.profiles[cProf]},'cheapdeck_profile.json');}
+function impP(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result),p=d.profile||d;if(!Array.isArray(p.pages))throw 0;cfg.profiles.push(normProf(p));cProf=cfg.profiles.length-1;cPage=0;selIdx=-1;rAll();toast('Profile imported! Tap Apply.');}catch{toast('Invalid JSON');}};r.readAsText(f);inp.value='';}
+function impA(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.profiles))throw 0;cfg=normCfg(d);cProf=0;cPage=0;selIdx=-1;cm('setM');rAll();toast('Settings imported! Tap Apply.');}catch{toast('Invalid backup');}};r.readAsText(f);inp.value='';}
+
+
+function ensureLed(){
+  const defMap={bleConn:'#00DC5F',bleIdle:'#235FFF',wifiOnly:'#00B4FF',ap:'#FF8C00',alert:'#FF0000'};
+  if(!cfg.led||typeof cfg.led!=='object')cfg.led={mode:'off',color:'#A8C7FA',brightness:45,order:'RGB',invert:true,map:{...defMap}};
+  if(!cfg.led.map||typeof cfg.led.map!=='object')cfg.led.map={...defMap};
+  else cfg.led.map=Object.assign({...defMap},cfg.led.map);
+}
 
 function openSet(){
   setBackup=JSON.parse(JSON.stringify(cfg));
   g('sBr').value=cfg.brightness||85;g('sBrV').textContent=cfg.brightness||85;
   g('sSlp').value=cfg.autoSleep!==false?'true':'false';g('sSec').value=cfg.sleepSec||60;
   g('sAutoP').value=cfg.bleAutoProfile?'true':'false';
+  g('sStartDev').value=String(cfg.startupDevice??-1);
+  g('sStartProf').innerHTML='<option value="-1">Last Used</option>'+cfg.profiles.map((pr,pi)=>`<option value="${pi}" ${(cfg.startupProfile??-1)===pi?'selected':''}>${esc(pr.name||'Profile '+(pi+1))} (${pr.orient==='portrait'?'Port':'Land'})</option>`).join('');
+  g('sPortFlip').value=cfg.portraitFlip?'true':'false';
   const devs=['BLE 1','BLE 2','BLE 3','None'];
-  if(!Array.isArray(cfg.bleProfiles))cfg.bleProfiles=[-1,-1,-1,-1];
+  normCfg(cfg);
   g('devProfMap').innerHTML=devs.map((nm,idx)=>`<div><label>${nm}</label><select onchange="cfg.bleProfiles[${idx}]=+this.value"><option value="-1">No switch</option>${cfg.profiles.map((pr,pi)=>`<option value="${pi}" ${cfg.bleProfiles[idx]===pi?'selected':''}>${esc(pr.name)}</option>`).join('')}</select></div>`).join('');
   g('sApP').value=stInfo.apPass||'';g('sW1').value=stInfo.wifiSsid||'';g('sW2').value=stInfo.wifiSsid2||'';
   g('sP1').value='';g('sP2').value='';
@@ -765,6 +1113,11 @@ function openSet(){
   g('sHaU').value=cfg.ha?.url||'';g('sHaT').value=cfg.ha?.token||'';
   g('haTestRes').textContent='';
   fArmed=false;g('fRstBtn').textContent='Factory Reset Device';
+  ensureV6Cfg();
+  renderBleSettings();
+  if(g('sAutoBr')){g('sAutoBr').value=cfg.autoBright?'true':'false';g('sAbMin').value=cfg.autoBrightMin??15;g('sAbMax').value=cfg.autoBrightMax??100;g('sAbInv').value=cfg.autoBrightInvert?'true':'false';}
+  if(g('sHidLand')){g('sHidLand').value=cfg.hideCatLand?'true':'false';g('sHidPort').value=cfg.hideCatPort?'true':'false';g('sHidSlp').value=cfg.hideCatSleep?'true':'false';}
+  if(g('sSlpBr')){g('sSlpBr').value=cfg.sleepBrightness??15;g('sSlpCk').value=cfg.sleepClockSec??15;g('sSlpOf').value=cfg.sleepOffSec??30;g('sSlpCl').value=cfg.sleepClockColor||'#666666';}
   om('setM');
 }
 
